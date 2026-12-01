@@ -1,4 +1,4 @@
-# Gestión Salón — reescritura (Vite + TypeScript + Svelte)
+# AINova Management — reescritura (Vite + TypeScript + Svelte)
 
 Andamiaje de la Fase 2 del plan de modernización. Vive aparte del
 `index.html` de la raíz del repositorio, que sigue sirviendo producción sin

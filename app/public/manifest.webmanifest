@@ -1,13 +1,14 @@
 {
-  "name": "Gestor Empresarial",
-  "short_name": "Gestor",
+  "name": "AINova Management",
+  "short_name": "AINova",
   "description": "Agenda, clientes, pagos y estadísticas de tu salón, peluquería o spa en un solo lugar.",
+  "lang": "es",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#fcf8f9",
-  "theme_color": "#6e1f45",
+  "background_color": "#F7F5F0",
+  "theme_color": "#047857",
   "icons": [
     { "src": "logo-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

@@ -340,20 +340,20 @@
      mismos tokens que AppointmentForm.svelte (cada componente Svelte
      tiene su propio <style> aislado, así que se repiten a propósito). */
   .agenda-theme {
-    --at-bg: #1c1c1e;
-    --at-border: #35353a;
-    --at-glow: #35c3f0;
-    --at-gold: #d8b878;
-    --at-input-bg: #17171a;
-    --at-text: #f0ece4;
-    --at-muted: #9b9994;
-    --at-teal-1: #1f7a86;
-    --at-teal-2: #0f3d44;
+    --at-bg: var(--surface);
+    --at-border: var(--border);
+    --at-glow: var(--accent);
+    --at-gold: var(--primary-ink);
+    --at-input-bg: var(--input-bg);
+    --at-text: var(--text);
+    --at-muted: var(--text-3);
+    --at-teal-1: var(--accent);
+    --at-teal-2: var(--accent-ink);
   }
 
   .agenda-toolbar,
   .agenda-list-card {
-    background: linear-gradient(160deg, var(--at-bg), #151517);
+    background: linear-gradient(160deg, var(--at-bg), var(--surface-2));
     border: 1px solid var(--at-border);
     border-radius: 16px;
     padding: 1.25rem;
@@ -383,7 +383,7 @@
 
   .agenda-toolbar button {
     border-color: var(--at-teal-1);
-    color: #7fd6e0;
+    color: var(--accent-ink);
     font-weight: 600;
   }
 
@@ -456,7 +456,7 @@
   }
 
   .appt-card.status-confirmada {
-    border-left-color: #3b82f6;
+    border-left-color: var(--accent);
   }
 
   .appt-card.status-completada {
@@ -514,7 +514,7 @@
     padding: 0.4rem 0.7rem;
     background: var(--at-input-bg);
     border: 1px solid var(--at-teal-1);
-    color: #7fd6e0;
+    color: var(--accent-ink);
   }
 
   .btn-reminder {
@@ -525,14 +525,14 @@
     font-size: 0.82rem;
     font-weight: 600;
     text-decoration: none;
-    color: #0b2e1a;
-    background: #5bd28a;
-    border: 1px solid #5bd28a;
+    color: var(--primary-fg);
+    background: var(--primary);
+    border: 1px solid var(--primary);
   }
 
   .btn-reminder:hover,
   .btn-reminder:focus-visible {
-    background: #7ee0a4;
+    background: var(--primary-hover);
   }
 
   .btn-reminder:focus-visible {
@@ -541,9 +541,9 @@
   }
 
   .btn-reminder.reminded {
-    color: #9ee6b9;
+    color: var(--primary-ink);
     background: transparent;
-    border-color: #2f6b46;
+    border-color: var(--primary);
   }
 
   .reminder-banner {
@@ -555,9 +555,9 @@
     margin-bottom: 1rem;
     padding: 0.8rem 1rem;
     border-radius: 12px;
-    border: 1px solid #2f6b46;
-    background: #10261a;
-    color: #c9f2d9;
+    border: 1px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-ink);
     font-size: 0.9rem;
   }
 
@@ -565,9 +565,9 @@
     font-size: 0.85rem;
     padding: 0.4rem 0.8rem;
     border-radius: 999px;
-    border: 1px solid #5bd28a;
+    border: 1px solid var(--primary);
     background: transparent;
-    color: #9ee6b9;
+    color: var(--primary-ink);
   }
 
   @media (max-width: 640px) {

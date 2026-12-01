@@ -75,7 +75,7 @@
   <div class="onboarding-card">
     <div class="onboarding-brand">
       <img src="{import.meta.env.BASE_URL}logo-256.png" alt="" />
-      Gestor Empresarial
+      AINova Management
     </div>
 
     <h1 id="onboarding-title">{$t('onboarding.title')}</h1>
@@ -169,15 +169,15 @@
      página completa propia, independiente del fondo/padding globales de
      app.css, ya que en este estado no hay header ni nav de la app. */
   .onboarding-page {
-    --ciruela: #6e1f45;
-    --burdeos: #4a1230;
-    --rosa: #e98f8f;
-    --tinta: #3a1a2a;
-    --suave: #7d5a6c;
-    --campo: #f7eef1;
-    --linea: #e4cfd8;
-    --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    --jost: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    --ciruela: var(--primary);
+    --burdeos: var(--graphite);
+    --rosa: var(--accent);
+    --tinta: var(--text);
+    --suave: var(--text-2);
+    --campo: var(--surface-2);
+    --linea: var(--border);
+    --serif: var(--font-display);
+    --jost: var(--font);
 
     position: fixed;
     inset: 0;
@@ -186,17 +186,17 @@
     align-items: center;
     justify-content: center;
     padding: 32px 20px;
-    background: linear-gradient(135deg, #2e0a1e 0%, #5b1a3b 55%, #8a2f55 100%);
+    background: linear-gradient(135deg, #0f1311 0%, #14352b 55%, #065f46 100%);
     font-family: var(--jost);
     color: var(--tinta);
   }
 
   .onboarding-card {
     width: min(680px, 100%);
-    background: #fff;
+    background: var(--surface);
     border-radius: 8px;
     padding: 44px 56px 36px;
-    box-shadow: 0 40px 90px rgba(20, 0, 12, 0.45);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
   }
 
   .onboarding-brand {
@@ -290,11 +290,11 @@
   }
 
   .control input::placeholder {
-    color: #a98a99;
+    color: var(--text-3);
   }
 
   .control select:invalid {
-    color: #a98a99;
+    color: var(--text-3);
   }
 
   .control select option {
@@ -305,12 +305,12 @@
   .control select:focus {
     outline: none;
     border-color: var(--rosa);
-    background: #fff;
+    background: var(--surface);
   }
 
   .control input:focus-visible,
   .control select:focus-visible {
-    box-shadow: 0 0 0 4px rgba(233, 143, 143, 0.25);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
   }
 
   .control .chev {
@@ -339,7 +339,7 @@
     gap: 10px;
     border: 1.5px solid var(--linea);
     border-radius: 999px;
-    background: #fff;
+    background: var(--surface);
     cursor: pointer;
     font-weight: 500;
     color: var(--tinta);
@@ -361,10 +361,10 @@
   }
 
   .seg input:checked + label {
-    background: linear-gradient(90deg, var(--burdeos), #a33b5f);
+    background: linear-gradient(90deg, var(--primary), var(--accent));
     border-color: transparent;
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(110, 31, 69, 0.25);
+    color: var(--primary-fg);
+    box-shadow: 0 8px 18px rgba(4, 120, 87, 0.25);
   }
 
   .seg input:checked + label svg {
@@ -372,7 +372,7 @@
   }
 
   .seg input:focus-visible + label {
-    outline: 3px solid rgba(233, 143, 143, 0.7);
+    outline: 3px solid rgba(52, 211, 153, 0.7);
     outline-offset: 3px;
   }
 
@@ -399,16 +399,16 @@
     font-weight: 600;
     font-size: 1.02rem;
     letter-spacing: 0.01em;
-    color: #fff;
+    color: var(--primary-fg);
     cursor: pointer;
-    background: linear-gradient(90deg, var(--burdeos), #a33b5f);
-    box-shadow: 0 12px 24px rgba(110, 31, 69, 0.3);
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    box-shadow: 0 12px 24px rgba(4, 120, 87, 0.3);
     transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
   }
 
   button:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 16px 28px rgba(110, 31, 69, 0.34);
+    box-shadow: 0 16px 28px rgba(4, 120, 87, 0.34);
   }
 
   button:disabled {

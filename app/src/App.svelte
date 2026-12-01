@@ -18,6 +18,7 @@
   import { showLoader, hideLoader } from './lib/stores/loader';
   import { readPendingInviteFromUrl, resolveSessionAfterLogin, signOut, IDENTITY_ERROR, type PendingInvite } from './lib/actions/auth';
   import Loader from './lib/components/shared/Loader.svelte';
+  import ThemeToggle from './lib/components/shared/ThemeToggle.svelte';
   import LegalScreen from './lib/components/legal/LegalScreen.svelte';
   import LegalFooter from './lib/components/legal/LegalFooter.svelte';
   import StorageNotice from './lib/components/legal/StorageNotice.svelte';
@@ -287,12 +288,10 @@
   <div class="app-shell">
     <aside class="side">
       <div class="side-brand">
-        {#if $currentBusiness?.logo_url}
-          <img src={$currentBusiness.logo_url} alt="" class="side-logo" />
-        {/if}
+        <img src={$currentBusiness?.logo_url ?? `${import.meta.env.BASE_URL}logo-256.png`} alt="" class="side-logo" />
         <div>
-          <b>{$currentBusiness?.name ?? 'Gestión Salón'}</b>
-          <small>Gestor Empresarial</small>
+          <b>{$currentBusiness?.name ?? 'AINova Management'}</b>
+          <small>AINova Management</small>
         </div>
       </div>
       <nav aria-label={$t('nav.dashboard')}>
@@ -324,6 +323,7 @@
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
           {$t('cfg.back')}
         </button>
+        <ThemeToggle class="side-link side-theme" label />
         <button type="button" class="side-link" onclick={() => signOut()}>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h4.5a1 1 0 011 1v13a1 1 0 01-1 1H14" /><path d="M10 8l-4 4 4 4M6 12h9" /></svg>
           {$t('header.logout')}
@@ -333,10 +333,9 @@
 
     <div class="content">
       <div class="mbrand">
-        {#if $currentBusiness?.logo_url}
-          <img src={$currentBusiness.logo_url} alt="" class="mbrand-logo" />
-        {/if}
-        {$currentBusiness?.name ?? 'Gestión Salón'}
+        <img src={$currentBusiness?.logo_url ?? `${import.meta.env.BASE_URL}logo-256.png`} alt="" class="mbrand-logo" />
+        <span class="mbrand-name">{$currentBusiness?.name ?? 'AINova Management'}</span>
+        <ThemeToggle class="mbrand-theme" />
       </div>
 
       {#if showSessionBanner}
@@ -369,7 +368,7 @@
         {#if $currentBusiness?.logo_url}
           <img src={$currentBusiness.logo_url} alt="" class="header-logo" />
         {/if}
-        <h1>{$currentBusiness?.name ?? 'Gestión Salón'}</h1>
+        <h1>{$currentBusiness?.name ?? 'AINova Management'}</h1>
       </div>
       <div class="header-actions">
         <button type="button" class="header-action" onclick={() => signOut()}>{$t('header.logout')}</button>

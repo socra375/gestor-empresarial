@@ -15,7 +15,7 @@
     reembolsos: 'Política de reembolsos',
   };
 
-  const whatsappHref = teamWhatsappHref('Hola, tengo una consulta sobre Gestor Empresarial.');
+  const whatsappHref = teamWhatsappHref('Hola, tengo una consulta sobre AINova Management.');
   const updated = new Date(`${LEGAL_VERSION}T12:00:00`).toLocaleDateString('es-DO', {
     day: 'numeric',
     month: 'long',
@@ -38,7 +38,7 @@
     {#if doc === 'terminos'}
       <h2>1. Quiénes somos</h2>
       <p>
-        <strong>Gestor Empresarial</strong> es un servicio web para administrar la agenda, los clientes, los servicios y la
+        <strong>AINova Management</strong> es un servicio web para administrar la agenda, los clientes, los servicios y la
         facturación de salones, peluquerías, spas y pequeños negocios, operado desde República Dominicana. Contacto:
         <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp +1 829-978-8249</a>.
       </p>
@@ -77,7 +77,7 @@
       <p>
         Los datos de clientes, citas y facturas que cargas pertenecen a tu negocio. Tu negocio es el responsable de esos
         datos frente a sus clientes (por ejemplo, de informarles y de tener su consentimiento cuando corresponda);
-        Gestor Empresarial solo los almacena y procesa para prestarte el servicio, según la
+        AINova Management solo los almacena y procesa para prestarte el servicio, según la
         <a href={legalHref('privacidad')}>Política de privacidad</a>.
       </p>
 
@@ -93,13 +93,13 @@
       <p>
         El servicio se ofrece "tal cual" y "según disponibilidad". Trabajamos para que funcione de forma continua y
         segura, pero no garantizamos que esté libre de interrupciones o errores. En la medida que lo permita la ley, la
-        responsabilidad total de Gestor Empresarial se limita al monto pagado por el servicio en los últimos 3 meses, y
+        responsabilidad total de AINova Management se limita al monto pagado por el servicio en los últimos 3 meses, y
         no respondemos por lucro cesante ni daños indirectos. Te recomendamos revisar tus facturas antes de enviarlas.
       </p>
 
       <h2>9. Propiedad intelectual</h2>
       <p>
-        El nombre, logo, diseño y código de Gestor Empresarial son de su titular. Los logos, fondos y contenidos que
+        El nombre, logo, diseño y código de AINova Management son de su titular. Los logos, fondos y contenidos que
         subes siguen siendo tuyos, y declaras tener derecho a usarlos.
       </p>
 
@@ -110,7 +110,7 @@
       </p>
     {:else if doc === 'privacidad'}
       <p>
-        En <strong>Gestor Empresarial</strong> (República Dominicana) tratamos los datos personales conforme a la Ley
+        En <strong>AINova Management</strong> (República Dominicana) tratamos los datos personales conforme a la Ley
         172-13 sobre protección de datos de carácter personal. Contacto para cualquier consulta o solicitud:
         <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp +1 829-978-8249</a>.
       </p>
@@ -158,7 +158,7 @@
       <h2>5. Tus derechos</h2>
       <p>
         Puedes pedir acceso, rectificación, actualización o eliminación de tus datos, u oponerte a su tratamiento,
-        escribiéndonos por WhatsApp. Si eres cliente de un negocio que usa Gestor Empresarial, dirige tu solicitud a ese
+        escribiéndonos por WhatsApp. Si eres cliente de un negocio que usa AINova Management, dirige tu solicitud a ese
         negocio: nosotros lo ayudaremos a responderte.
       </p>
 
@@ -257,48 +257,48 @@
   .legal-page {
     min-height: 100vh;
     padding: 32px 16px 64px;
-    background: #f7eef1;
-    color: #3a1a2a;
-    font-family: var(--font-inter, 'Inter', system-ui, sans-serif);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font);
   }
 
   .legal-card {
     max-width: 72ch;
     margin: 0 auto;
     padding: 32px clamp(20px, 5vw, 48px);
-    background: #fff;
+    background: var(--surface);
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(59, 15, 39, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
     line-height: 1.65;
     font-size: 0.97rem;
   }
 
   h1 {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: var(--font-display);
     font-size: clamp(1.9rem, 5vw, 2.4rem);
-    color: #6e1f45;
+    color: var(--primary);
     margin: 12px 0 4px;
     line-height: 1.15;
   }
 
   h2 {
     font-size: 1.05rem;
-    color: #6e1f45;
+    color: var(--primary);
     margin: 1.6em 0 0.4em;
   }
 
   .updated {
-    color: #6b4a5b;
+    color: var(--text-2);
     font-size: 0.85rem;
     margin: 0 0 1.5em;
   }
 
   a {
-    color: #8a2f55;
+    color: var(--primary-hover);
   }
 
   a:focus-visible {
-    outline: 2px solid #8a2f55;
+    outline: 2px solid var(--primary-hover);
     outline-offset: 2px;
   }
 
@@ -329,17 +329,17 @@
   td {
     text-align: left;
     padding: 8px 10px;
-    border-bottom: 1px solid #ecdde4;
+    border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
 
   th {
-    color: #6e1f45;
+    color: var(--primary);
   }
 
   code {
     font-size: 0.85em;
-    background: #f7eef1;
+    background: var(--surface-2);
     padding: 1px 4px;
     border-radius: 4px;
   }
@@ -361,7 +361,7 @@
     gap: 8px 18px;
     margin-top: 2.5em;
     padding-top: 1.2em;
-    border-top: 1px solid #ecdde4;
+    border-top: 1px solid var(--border);
     font-size: 0.88rem;
   }
 </style>

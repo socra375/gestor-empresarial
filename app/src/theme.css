@@ -1,0 +1,146 @@
+/* =====================================================================
+   AINova · tokens de diseño (colores, tipografía, radios, sombras)
+
+   Una sola fuente de color para toda la app. Paleta: blanco cálido y grises suaves de base; esmeralda como
+   color principal; turquesa de acento secundario; coral para lo que debe llamar la atención; grafito como
+   superficie oscura. Tema: [data-theme="light"|"dark"] en <html> (lo fija public/theme-init.js antes de pintar
+   y src/lib/theme.ts en vivo). Mismo lenguaje visual que AINova Management (ventas e inventario).
+
+   Los nombres antiguos de la app (--bg-primary, --bg-card, --accent-profit…) siguen existiendo como alias de
+   estos tokens, así cada pantalla toma la paleta y el tema nuevos sin reescribir sus estilos.
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+  --font: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Gabarito', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+
+  --bg: #f7f5f0;
+  --bg-veil: rgba(247, 245, 240, 0.84);
+  --surface: #ffffff;
+  --surface-2: #f2efe8;
+  --surface-3: #e8e4da;
+  --input-bg: #ffffff;
+  --overlay: rgba(22, 27, 24, 0.48);
+  --border: #e4dfd2;
+  --border-strong: #cbc4b3;
+
+  --text: #1a1f1c;
+  --text-2: #4d5751;
+  --text-3: #626c66;
+
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --primary-fg: #ffffff;
+  --primary-soft: #dcf2e7;
+  --primary-ink: #065f46;
+  --accent: #0e7c86;
+  --accent-soft: #d6eef0;
+  --accent-ink: #0b6169;
+  --coral: #e8602c;
+  --coral-soft: #fde5d9;
+  --coral-ink: #a8401a;
+
+  --danger: #c23b28;
+  --danger-soft: #fbe2dd;
+  --danger-ink: #a52f1e;
+  --warn: #b45309;
+  --warn-soft: #faeacb;
+  --warn-ink: #85400a;
+
+  --shadow-sm: 0 1px 2px rgba(26, 31, 28, 0.06);
+  --shadow-md: 0 6px 20px rgba(26, 31, 28, 0.09);
+  --shadow-lg: 0 20px 56px rgba(26, 31, 28, 0.18);
+  --ring: 0 0 0 3px rgba(4, 120, 87, 0.3);
+
+  /* Grafito: superficie oscura fija (paneles de marca, bandas de énfasis), igual en ambos temas */
+  --graphite: #1c2320;
+  --graphite-2: #0f1311;
+  --on-graphite: #ecf0eb;
+  --on-graphite-2: #b0b9b3;
+  --primary-on-graphite: #34d399;
+  --primary-fg-on-graphite: #04261a;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  --chart-1: #059669;
+  --chart-2: #0e9aa7;
+  --chart-3: #e8602c;
+  --chart-4: #d9a21b;
+  --chart-5: #8a948d;
+  --chart-grid: rgba(26, 31, 28, 0.08);
+  --chart-text: #4d5751;
+
+  /* ---- Alias de los nombres antiguos de la app ---- */
+  --bg-primary: var(--bg);
+  --bg-card: var(--surface);
+  --accent-profit: var(--primary);
+  --accent-expense: var(--danger);
+  --accent-recommend: var(--warn);
+  --accent-agenda: var(--accent);
+  --text-primary: var(--text);
+  --text-muted: var(--text-3);
+  --border-subtle: var(--border);
+  --btn-bg: var(--surface-2);
+  --on-accent: var(--primary-fg);
+  --font-grotesk: var(--font-display);
+  --font-inter: var(--font);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1311;
+  --bg-veil: rgba(15, 19, 17, 0.86);
+  --surface: #171c19;
+  --surface-2: #1e2521;
+  --surface-3: #29312c;
+  --input-bg: #1e2521;
+  --overlay: rgba(0, 0, 0, 0.64);
+  --border: #2a322d;
+  --border-strong: #3b453e;
+
+  --text: #ecf0eb;
+  --text-2: #b0b9b3;
+  --text-3: #8f9993;
+
+  --primary: #34d399;
+  --primary-hover: #5ee0b0;
+  --primary-fg: #04261a;
+  --primary-soft: rgba(52, 211, 153, 0.15);
+  --primary-ink: #6ee7b7;
+  --accent: #3cc8d2;
+  --accent-soft: rgba(60, 200, 210, 0.15);
+  --accent-ink: #7fdde4;
+  --coral: #ff8a5c;
+  --coral-soft: rgba(255, 138, 92, 0.15);
+  --coral-ink: #ffa886;
+
+  --danger: #f26b5b;
+  --danger-soft: rgba(242, 107, 91, 0.16);
+  --danger-ink: #ff9c8f;
+  --warn: #e5a93b;
+  --warn-soft: rgba(229, 169, 59, 0.16);
+  --warn-ink: #f0c46f;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --ring: 0 0 0 3px rgba(52, 211, 153, 0.38);
+
+  --chart-1: #34d399;
+  --chart-2: #3cc8d2;
+  --chart-3: #ff8a5c;
+  --chart-4: #e5b94b;
+  --chart-5: #7c8a82;
+  --chart-grid: rgba(255, 255, 255, 0.07);
+  --chart-text: #b0b9b3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}

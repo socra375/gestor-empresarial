@@ -14,7 +14,7 @@ test.describe('Build bajo el base path real de GitHub Pages', () => {
     });
 
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('Gestión Salón');
+    await expect(page.locator('h1')).toHaveText('AINova Management');
     expect(failedRequests).toEqual([]);
   });
 

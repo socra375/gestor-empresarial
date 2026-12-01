@@ -3,12 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gestor Empresarial · Organiza tu salón, controla tus citas</title>
-    <meta name="description" content="Agenda, clientes, pagos y estadísticas de tu salón, peluquería o spa en un solo lugar." />
-    <meta name="theme-color" content="#6e1f45" />
+    <title>AINova Management · Organiza tu salón, controla tus citas</title>
+    <meta name="description" content="AINova Management: agenda, clientes, pagos y estadísticas de tu salón, peluquería o spa en un solo lugar." />
+    <meta name="theme-color" content="#047857" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Tema (claro / oscuro / automático) aplicado antes de pintar para evitar el parpadeo. El script vive en
+         /theme-init.js (mismo origen) porque la CSP del build no permite scripts en línea. -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="app"></div>

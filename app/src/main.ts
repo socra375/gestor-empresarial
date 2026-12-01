@@ -1,27 +1,24 @@
 import { mount } from 'svelte';
 // Fuentes servidas desde el propio sitio (no desde Google Fonts): así la IP
 // de cada visitante no se comparte con un tercero.
-import '@fontsource/cormorant-garamond/latin-500.css';
-import '@fontsource/cormorant-garamond/latin-600.css';
-import '@fontsource/cormorant-garamond/latin-700.css';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-500.css';
-import '@fontsource/inter/latin-600.css';
-import '@fontsource/inter/latin-700.css';
-import '@fontsource/jost/latin-400.css';
-import '@fontsource/jost/latin-500.css';
-import '@fontsource/jost/latin-600.css';
-import '@fontsource/space-grotesk/latin-500.css';
-import '@fontsource/space-grotesk/latin-600.css';
-import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-500.css';
+import '@fontsource/figtree/latin-600.css';
+import '@fontsource/figtree/latin-700.css';
+import '@fontsource/gabarito/latin-500.css';
+import '@fontsource/gabarito/latin-600.css';
+import '@fontsource/gabarito/latin-700.css';
+import './theme.css';
 import './app.css';
 import App from './App.svelte';
+import { initTheme } from './lib/theme';
 
 const target = document.getElementById('app');
 if (!target) {
   throw new Error('No se encontró #app en index.html');
 }
 
+initTheme();
 const app = mount(App, { target });
 
 export default app;

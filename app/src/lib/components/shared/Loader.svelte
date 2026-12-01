@@ -28,8 +28,8 @@
     align-items: center;
     justify-content: center;
     gap: 1rem;
-    background: rgba(11, 13, 18, 0.85);
-    color: #fff;
+    background: var(--bg-veil);
+    color: var(--text);
     font-size: 0.95rem;
   }
 
@@ -37,8 +37,8 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.25);
-    border-top-color: #fff;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
     animation: ge-loader-spin 0.8s linear infinite;
   }
 

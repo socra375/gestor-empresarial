@@ -1,4 +1,4 @@
-# Gestor Empresarial — v2.0
+# AINova Management — v2.0
 
 Gestor todo-en-uno para salones de belleza, peluquerías, barberías y spas: agenda, clientes, servicios, facturación y equipo en un solo lugar, con diseño propio y disponible en 6 idiomas.
 

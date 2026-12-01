@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Arnés de pruebas end-to-end (Playwright) para Gestión Salón. La app en sí sigue siendo el index.html estático de la raíz, servido tal cual por GitHub Pages sin ningún paso de build.",
+  "description": "Arnés de pruebas end-to-end (Playwright) para AINova Management. La app en sí sigue siendo el index.html estático de la raíz, servido tal cual por GitHub Pages sin ningún paso de build.",
   "scripts": {
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
