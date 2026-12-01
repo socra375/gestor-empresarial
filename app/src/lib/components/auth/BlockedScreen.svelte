@@ -28,7 +28,7 @@
       <a href={whatsappHref} target="_blank" rel="noopener noreferrer" role="button">{$t('blocked.contact')}</a>
       <button type="button" class="secondary" onclick={() => signOut()}>{$t('blocked.logout')}</button>
     </div>
-    <div class="blocked-legal"><LegalFooter compact /></div>
+    <div class="blocked-legal"><LegalFooter variant="dark" compact /></div>
   </main>
 </div>
 

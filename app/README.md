@@ -10,7 +10,7 @@ riesgo de romper lo que ya está funcionando.
 ```bash
 cd app
 npm install
-cp .env.example .env   # completa VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
+cp .env.example .env   # opcional: VITE_NEON_URL para apuntar a otra base (por defecto usa la de producción)
 npm run dev
 ```
 
@@ -40,24 +40,22 @@ este error en CI antes de que llegue a producción.
 
 ## Variables de entorno
 
-`VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example`). La anon
-key es pública por diseño (protegida por RLS) — el build final la incluye
-en el bundle igual que el `index.html` legado la incluye hoy en texto plano;
-no es una regresión de seguridad, solo cómo funciona Supabase.
+Solo una, y opcional: `VITE_NEON_URL` (ver `.env.example`), la dirección pública de la base de Neon
+(`https://ep-…neon.tech/neondb`). De ella el cliente deriva la del servicio de autenticación (Neon Auth) y la de la
+API de datos. No hay claves en el navegador: la seguridad la ponen las reglas de la base (RLS, `neon/schema.sql`) y el
+token de cada usuario.
 
-## Tipos de la base de datos
+## Base de datos
 
-`src/lib/types/database.types.ts` está redactado a mano a partir de
-`supabase/schema.sql`, porque este entorno de desarrollo no tiene acceso a
-la CLI de Supabase autenticada contra el proyecto real. Es un reemplazo
-directo del archivo que genera la CLI, así que en cuanto alguien con acceso
-pueda correr esto, debería hacerlo (y repetirlo después de cada migración
-nueva en `supabase/migrations/`):
+`neon/schema.sql` es el esquema completo (tablas, funciones, reglas RLS y permisos) y se aplica sobre un proyecto de
+Neon con Neon Auth y la Data API activados. `src/lib/types/database.types.ts` está redactado a mano a partir de él.
 
-```bash
-npx supabase login
-npx supabase gen types typescript --project-id <tu-project-ref> > src/lib/types/database.types.ts
-```
+## Tema y diseño
+
+Los colores, la tipografía (Figtree y Gabarito, servidas desde el propio sitio) y las sombras viven en
+`src/theme.css` como tokens, con tema claro, oscuro y automático (`src/lib/theme.ts`; la preferencia se guarda por
+dispositivo y `public/theme-init.js` la aplica antes de pintar, sin parpadeo). Los nombres de variable antiguos
+(`--bg-primary`, `--accent-profit`…) son alias de esos tokens.
 
 ## Sin router de rutas (decisión deliberada)
 
@@ -81,7 +79,7 @@ error.message }))` del legado — la traducción y el mostrarlo en pantalla
 son cosa de la UI (Fase 5), no de esta capa.
 
 Cada función tiene su prueba en `tests/unit/api/*.test.ts`, mockeando el
-cliente con el helper de `tests/unit/support/supabaseMock.ts` — sin red
+cliente con el helper de `tests/unit/support/neonMock.ts` — sin red
 real. Nada de esto se usa todavía desde ningún componente; eso empieza en
 la Fase 5.
 
@@ -147,10 +145,8 @@ Clientes, Agenda, Facturas/PDF, Dashboard, Configuración y Empleados.
   anunciados con `role="alert"`/`role="status"`, más accesible y con
   idioma correcto que el diálogo nativo del navegador); accesibilidad
   integrada desde el inicio (Fase 6 del plan), no como pasada final.
-- `src/lib/supabase/client.ts` cambió de fallar al *importarlo* sin
-  configurar a fallar al *usarlo* (`isSupabaseConfigured` + un cliente que
-  revienta recién en el primer uso) — así `App.svelte` puede mostrar una
-  pantalla de "falta configuración" en vez de una página en blanco.
+- `src/lib/neon/client.ts` crea el cliente de Neon y una guarda que garantiza un JWT vigente en cada llamada a la API de
+  datos (una petición sin identidad devuelve una lista vacía, sin error).
 - Mejora incidental sobre el legado (no un cambio de comportamiento que
   alguien dependiera de él): al guardar el onboarding, el store se
   actualiza con los datos recién guardados en vez de quedar desactualizado

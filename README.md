@@ -22,7 +22,7 @@ Reescrito por completo en esta versión (Vite + TypeScript + Svelte 5), reemplaz
 ```bash
 cd app
 npm install
-cp .env.example .env   # completa VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
+cp .env.example .env   # opcional: VITE_NEON_URL para apuntar a otra base (por defecto usa la de producción)
 npm run dev
 ```
 

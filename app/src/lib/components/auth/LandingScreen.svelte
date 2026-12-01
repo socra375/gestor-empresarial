@@ -87,7 +87,7 @@
           </div>
           <div class="app" aria-hidden="true">
             <aside class="side">
-              <div class="brand"><img src="{import.meta.env.BASE_URL}logo-256.png" alt="" />Gestor</div>
+              <div class="brand"><img src="{import.meta.env.BASE_URL}logo-256.png" alt="" />AINova</div>
               <span class="side-link on">📊 Inicio</span>
               <span class="side-link">📅 Agenda</span>
               <span class="side-link">👥 Clientes</span>
@@ -291,6 +291,7 @@
     display: block;
     width: 38px;
     height: 38px;
+    border-radius: 10px;
   }
 
   .nav-links {
@@ -555,6 +556,7 @@
     display: block;
     width: 28px;
     height: 28px;
+    border-radius: 7px;
   }
 
   .side-link {

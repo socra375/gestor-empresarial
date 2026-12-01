@@ -19,5 +19,5 @@
       <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />
     {/if}
   </svg>
-  {#if label}{$t(dark ? 'theme.dark' : 'theme.light')}{/if}
+  {#if label}{$t(dark ? 'theme.light' : 'theme.dark')}{/if}
 </button>

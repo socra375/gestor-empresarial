@@ -101,7 +101,7 @@
         <i class="cap c1"></i><i class="cap c2"></i><i class="cap c3"></i><i class="cap c4"></i>
         <i class="cap c5"></i><i class="cap c6"></i><i class="cap c7"></i><i class="cap c8"></i>
       </div>
-      <p class="auth-brand-title"><span>Gestor</span><span>Empresarial</span></p>
+      <p class="auth-brand-title"><span>AINova</span><span>Management</span></p>
       <p class="auth-tagline">{$t('auth.subtitle')}</p>
     </section>
 
@@ -312,6 +312,7 @@
     width: 46px;
     height: 46px;
     margin: 0 auto 18px;
+    border-radius: 12px;
   }
 
   .auth-access h1 {

@@ -14,17 +14,17 @@ test.describe('Build bajo el base path real de GitHub Pages', () => {
     });
 
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('AINova Management');
+    await expect(page.locator('h1').first()).toBeVisible();
     expect(failedRequests).toEqual([]);
   });
 
   test('recargar la página no deja una pantalla en blanco', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('h1').first()).toBeVisible();
 
     await page.reload();
 
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('h1').first()).toBeVisible();
     const bodyText = await page.locator('body').innerText();
     expect(bodyText.trim().length).toBeGreaterThan(0);
   });

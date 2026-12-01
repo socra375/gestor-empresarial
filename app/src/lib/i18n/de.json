@@ -409,7 +409,7 @@
   "blocked.title_blocked": "Konto gesperrt",
   "blocked.title_paused": "Konto pausiert",
   "blocked.title_expired": "Ihr Tarif ist abgelaufen",
-  "blocked.body_blocked": "Der Zugang zu diesem Unternehmen wurde vom Gestor-Empresarial-Team gesperrt.",
+  "blocked.body_blocked": "Der Zugang zu diesem Unternehmen wurde vom AINova-Management-Team gesperrt.",
   "blocked.body_paused": "Der Zugang zu diesem Unternehmen ist pausiert. Die verbleibenden Tage Ihres Tarifs sind bis zur Fortsetzung eingefroren.",
   "blocked.body_expired": "Der Tarif dieses Unternehmens ist abgelaufen. Verlängern Sie ihn, um Kalender, Kunden und Rechnungen weiter zu nutzen.",
   "blocked.reason": "Grund: {{reason}}",

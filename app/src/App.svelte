@@ -358,7 +358,7 @@
           <EmployeesScreen />
         {/if}
       </main>
-      <div class="app-legal"><LegalFooter variant="dark" compact /></div>
+      <div class="app-legal"><LegalFooter compact /></div>
     </div>
   </div>
 {:else}
@@ -384,5 +384,5 @@
   <main>
     <DashboardScreen onNavigate={handleDashboardNavigate} />
   </main>
-  <div class="app-legal"><LegalFooter variant="dark" compact /></div>
+  <div class="app-legal"><LegalFooter compact /></div>
 {/if}
