@@ -1,18 +1,18 @@
 import { vi } from 'vitest';
 
 /**
- * Mock mínimo y encadenable del cliente de supabase-js, para probar cada
+ * Mock mínimo y encadenable del cliente de neon-js, para probar cada
  * función de app/src/lib/api/*.ts sin red real.
  *
  * Uso típico en un archivo de prueba:
  *
- *   const supabaseMock = vi.hoisted(() => createEmptySupabaseMock());
- *   vi.mock('../../../src/lib/api/client', () => ({ supabase: supabaseMock }));
+ *   const neonMock = vi.hoisted(() => createEmptyNeonMock());
+ *   vi.mock('../../../src/lib/api/client', () => ({ neon: neonMock }));
  *
  *   it('...', async () => {
- *     const builder = mockQueryResult(supabaseMock, { data: [...], error: null });
+ *     const builder = mockQueryResult(neonMock, { data: [...], error: null });
  *     await listServices('biz-1');
- *     expect(supabaseMock.from).toHaveBeenCalledWith('services');
+ *     expect(neonMock.from).toHaveBeenCalledWith('services');
  *     expect(builder.eq).toHaveBeenCalledWith('business_id', 'biz-1');
  *   });
  */
@@ -53,13 +53,13 @@ export function createQueryBuilderMock(result: MockResult): QueryBuilderMock {
   return builder as QueryBuilderMock;
 }
 
-export interface EmptySupabaseMock {
+export interface EmptyNeonMock {
   from: ReturnType<typeof vi.fn>;
   rpc: ReturnType<typeof vi.fn>;
   storage: { from: ReturnType<typeof vi.fn> };
 }
 
-export function createEmptySupabaseMock(): EmptySupabaseMock {
+export function createEmptyNeonMock(): EmptyNeonMock {
   return {
     from: vi.fn(),
     rpc: vi.fn(),
@@ -67,23 +67,23 @@ export function createEmptySupabaseMock(): EmptySupabaseMock {
   };
 }
 
-/** Hace que la próxima llamada a `supabase.from(...)` devuelva este resultado. */
-export function mockQueryResult(supabaseMock: EmptySupabaseMock, result: MockResult): QueryBuilderMock {
+/** Hace que la próxima llamada a `neon.from(...)` devuelva este resultado. */
+export function mockQueryResult(neonMock: EmptyNeonMock, result: MockResult): QueryBuilderMock {
   const builder = createQueryBuilderMock(result);
-  supabaseMock.from.mockReturnValue(builder);
+  neonMock.from.mockReturnValue(builder);
   return builder;
 }
 
-export function mockRpcResult(supabaseMock: EmptySupabaseMock, result: MockResult): void {
-  supabaseMock.rpc.mockResolvedValue(result);
+export function mockRpcResult(neonMock: EmptyNeonMock, result: MockResult): void {
+  neonMock.rpc.mockResolvedValue(result);
 }
 
 export function mockStorageResult(
-  supabaseMock: EmptySupabaseMock,
+  neonMock: EmptyNeonMock,
   options: { uploadError?: { message: string } | null; publicUrl?: string } = {}
 ) {
   const upload = vi.fn().mockResolvedValue({ error: options.uploadError ?? null });
   const getPublicUrl = vi.fn().mockReturnValue({ data: { publicUrl: options.publicUrl ?? '' } });
-  supabaseMock.storage.from.mockReturnValue({ upload, getPublicUrl });
+  neonMock.storage.from.mockReturnValue({ upload, getPublicUrl });
   return { upload, getPublicUrl };
 }

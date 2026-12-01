@@ -1,5 +1,5 @@
-import type { AuthError } from '@supabase/supabase-js';
-import { supabase } from '../api/client';
+import type { AuthError } from '../types/neon';
+import { neon, checkDatabaseIdentity } from '../api/client';
 import { getBusinessById, createBusiness, upsertBusiness } from '../api/businesses';
 import { getMembershipByUserId, upsertBusinessMember } from '../api/businessMembers';
 import { redeemInviteCode } from '../api/employeeInvites';
@@ -17,6 +17,9 @@ import { getPendingTrial } from '../utils/pendingTrial';
 import type { Tables, TablesInsert } from '../types/database.types';
 import { LEGAL_VERSION } from '../utils/legal';
 import { requestAccountSwitch } from '../utils/landing';
+
+/** La base no reconoce la sesión recién iniciada (se pide cerrar sesión y volver a entrar). */
+export const IDENTITY_ERROR = 'IDENTITY_UNRECOGNIZED';
 
 export interface PendingInvite {
   code: string;
@@ -60,7 +63,7 @@ export type SignInOrSignUpResult =
  * nueva (con el código de invitación, si hay uno, viajando en la URL de
  * confirmación del correo).
  *
- * Si el correo ya está registrado no se trata como registro nuevo: Supabase
+ * Si el correo ya está registrado no se trata como registro nuevo: Neon Auth
  * responde al signUp con un usuario sin identidades (o con
  * user_already_exists si la confirmación por correo está apagada), y ahí se
  * avisa que la cuenta existe en vez de "revisa tu correo".
@@ -71,7 +74,7 @@ export async function signInOrSignUp(params: {
   invite: PendingInvite | null;
   redirectBaseUrl: string;
 }): Promise<SignInOrSignUpResult> {
-  const { error: signInError } = await supabase.auth.signInWithPassword({
+  const { error: signInError } = await neon.auth.signInWithPassword({
     email: params.email,
     password: params.password,
   });
@@ -79,33 +82,62 @@ export async function signInOrSignUp(params: {
   if (signInError.code === 'email_not_confirmed') return { status: 'email_not_confirmed' };
 
   const redirectUrl = buildSignUpRedirectUrl(params.redirectBaseUrl, params.invite, getPendingTrial());
-  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+  const { data: signUpData, error: signUpError } = await neon.auth.signUp({
     email: params.email,
     password: params.password,
     options: {
       emailRedirectTo: redirectUrl,
-      // Constancia de aceptación de Términos y Privacidad (el formulario no deja
-      // registrarse sin marcarla): queda en auth.users.raw_user_meta_data.
-      data: { terms_accepted_at: new Date().toISOString(), terms_version: LEGAL_VERSION },
+      // El servicio exige un nombre: un empleado ya escribió el suyo; el resto usa su correo.
+      data: { displayName: params.invite?.employeeName || params.email.split('@')[0] },
     },
   });
-  if (signUpError?.code === 'user_already_exists') return { status: 'account_exists' };
-  if (signUpError) return { status: 'error', error: signUpError };
+  if (signUpError) {
+    const text = `${signUpError.code ?? ''} ${signUpError.message ?? ''}`;
+    return /already exist|already registered|use another email|user_already_exists/i.test(text)
+      ? { status: 'account_exists' }
+      : { status: 'error', error: signUpError };
+  }
   if (signUpData?.user && signUpData.user.identities?.length === 0) return { status: 'account_exists' };
-  return { status: 'signup_email_sent' };
+  // Constancia de aceptación de Términos y Privacidad (el formulario no deja registrarse sin marcarla):
+  // se guarda en el negocio al crearlo, en cuanto hay sesión.
+  rememberTermsAcceptance();
+  // Sin verificación de correo, el registro abre la sesión de inmediato.
+  return signUpData?.session ? { status: 'signed_in' } : { status: 'signup_email_sent' };
+}
+
+const TERMS_KEY = 'ge_terms_pending';
+
+function rememberTermsAcceptance(): void {
+  try {
+    localStorage.setItem(TERMS_KEY, JSON.stringify({ at: new Date().toISOString(), version: LEGAL_VERSION }));
+  } catch {
+    // localStorage no disponible: el registro sigue, sin constancia local.
+  }
+}
+
+function takeTermsAcceptance(): { terms_accepted_at: string; terms_version: string } | null {
+  try {
+    const raw = localStorage.getItem(TERMS_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(TERMS_KEY);
+    const parsed = JSON.parse(raw) as { at?: string; version?: string };
+    return parsed.at && parsed.version ? { terms_accepted_at: parsed.at, terms_version: parsed.version } : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function signInWithGoogle(redirectTo: string) {
   // select_account: Google muestra siempre el selector de cuentas, así se
   // puede elegir (o agregar) otra cuenta en vez de entrar con la última usada.
-  return supabase.auth.signInWithOAuth({
+  return neon.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo, queryParams: { prompt: 'select_account' } },
   });
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  await neon.auth.signOut();
   resetSession();
 }
 
@@ -140,6 +172,8 @@ export async function resolveSessionAfterLogin(
   userId: string,
   pendingInvite: PendingInvite | null
 ): Promise<ResolvedSession> {
+  // Antes de leer ningún dato: que la base reconozca esta sesión (una lectura anónima no da error, devuelve «nada»).
+  if (!(await checkDatabaseIdentity(userId))) throw new Error(IDENTITY_ERROR);
   currentUserId.set(userId);
 
   let businessId: string | null = null;
@@ -176,7 +210,7 @@ export async function resolveSessionAfterLogin(
 
   let business = await getBusinessById(businessId);
   if (!business && role === 'admin') {
-    business = await createBusiness({ id: businessId, name: 'Mi Salón', onboarding_completed: false });
+    business = await createBusiness({ id: businessId, name: 'Mi Salón', onboarding_completed: false, ...(takeTermsAcceptance() ?? {}) });
   }
 
   currentBusinessId.set(businessId);
@@ -225,7 +259,29 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
   return { requiresForcedPassword: input.type === 'group' };
 }
 
-export async function setForcedPassword(password: string): Promise<{ error: AuthError | null }> {
-  const { error } = await supabase.auth.updateUser({ password });
-  return { error };
+/**
+ * Neon Auth no cambia la contraseña desde una sesión abierta: se crea o se cambia con un enlace que
+ * llega al correo (sirve igual a quien entró con Google y todavía no tiene una).
+ */
+export async function sendPasswordLink(email: string, redirectBaseUrl: string): Promise<{ error: AuthError | null }> {
+  const { error } = await neon.auth.resetPasswordForEmail(email, { redirectTo: `${redirectBaseUrl}?reset=1` });
+  return { error: error ?? null };
+}
+
+/** Envía el enlace para crear la contraseña al correo de la sesión actual (onboarding con equipo). */
+export async function sendForcedPasswordLink(redirectBaseUrl: string): Promise<{ error: AuthError | null; email: string }> {
+  const { data } = await neon.auth.getUser();
+  const email = data?.user?.email ?? '';
+  if (!email) return { error: { message: 'No pude leer tu correo. Cierra sesión y vuelve a entrar.' }, email };
+  const { error } = await sendPasswordLink(email, redirectBaseUrl);
+  return { error, email };
+}
+
+/** Llegada desde el enlace del correo (?reset=1&token=…): guarda la contraseña nueva. */
+export async function resetPasswordWithToken(token: string, newPassword: string): Promise<{ error: AuthError | null }> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ba = (neon.auth as any).getBetterAuthInstance?.();
+  if (!ba) return { error: { message: 'No disponible' } };
+  const { error } = await ba.resetPassword({ newPassword, token });
+  return { error: error ?? null };
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { t } from '../../stores/locale';
-  import { signInOrSignUp, signInWithGoogle, type PendingInvite } from '../../actions/auth';
+  import { signInOrSignUp, signInWithGoogle, sendPasswordLink, type PendingInvite } from '../../actions/auth';
   import { showLoader, hideLoader } from '../../stores/loader';
   import { legalHref, hasAcceptedTerms, rememberTermsAccepted } from '../../utils/legal';
   import LegalFooter from '../legal/LegalFooter.svelte';
@@ -64,7 +64,7 @@
         statusMessage = { kind: 'error', text: $t('auth.error', { msg: result.error.message }) };
       }
       // status 'signed_in': no hace falta nada aquí -- quien escucha
-      // supabase.auth.onAuthStateChange (App.svelte) toma el control.
+      // neon.auth.onAuthStateChange (App.svelte) toma el control.
     } finally {
       submitting = false;
       hideLoader();
@@ -79,6 +79,18 @@
     rememberTermsAccepted();
     const { error } = await signInWithGoogle(window.location.origin + window.location.pathname);
     if (error) statusMessage = { kind: 'error', text: $t('auth.oauth_error', { msg: error.message }) };
+  }
+
+  async function handleForgot() {
+    statusMessage = null;
+    if (!email.trim()) {
+      statusMessage = { kind: 'error', text: $t('auth.forgot_need_email') };
+      return;
+    }
+    const { error } = await sendPasswordLink(email.trim(), window.location.origin + window.location.pathname);
+    statusMessage = error
+      ? { kind: 'error', text: $t('auth.forgot_error', { msg: error.message }) }
+      : { kind: 'success', text: $t('auth.forgot_sent') };
   }
 </script>
 
@@ -160,6 +172,7 @@
 
         <button type="submit" class="btn-auth-primary" disabled={submitting}>{$t('auth.submit')}</button>
         <button type="button" class="btn-auth-google" onclick={handleGoogle}>{$t('auth.google')}</button>
+        <button type="button" class="btn-auth-link" onclick={handleForgot}>{$t('auth.forgot')}</button>
       </form>
     </section>
   </main>
@@ -474,5 +487,17 @@
     .field input {
       transition: none;
     }
+  }
+  .btn-auth-link {
+    align-self: center;
+    margin-top: 10px;
+    padding: 6px 8px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--suave);
+    text-decoration: underline;
+    cursor: pointer;
   }
 </style>

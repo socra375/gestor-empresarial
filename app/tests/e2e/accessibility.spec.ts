@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 // real, en un navegador real -- a diferencia de los chequeos con axe-core
 // en Vitest/jsdom (uno por componente, en tests/unit/), acá sí se evalúan
 // las reglas que dependen de layout/contraste real. Sin un stub de
-// Supabase en este suite (a diferencia del legado en la raíz), la única
+// Neon en este suite (a diferencia del legado en la raíz), la única
 // pantalla alcanzable hoy sin credenciales reales es la de "falta
 // configuración"; el resto de las pantallas ya tienen su propio chequeo
 // de axe-core a nivel de componente en tests/unit/.

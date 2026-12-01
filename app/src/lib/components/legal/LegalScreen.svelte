@@ -135,7 +135,7 @@
       <h2>3. Con quién los compartimos</h2>
       <p>Solo con los proveedores necesarios para que la app funcione:</p>
       <ul>
-        <li><strong>Supabase</strong>: base de datos, autenticación y almacenamiento de archivos (servidores en Estados Unidos, región us-west-2).</li>
+        <li><strong>Neon</strong>: base de datos y autenticación (servidores en Estados Unidos, región us-east-1).</li>
         <li>
           <strong>GitHub Pages</strong> y <strong>Vercel</strong>: alojan la página web (solo entregan los archivos de la
           app; no ponen cookies ni analítica).

@@ -1,16 +1,19 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
-const supabaseMock = vi.hoisted(() => ({
+const neonMock = vi.hoisted(() => ({
   auth: {
     signInWithPassword: vi.fn(),
     signUp: vi.fn(),
     signInWithOAuth: vi.fn(),
     signOut: vi.fn(),
-    updateUser: vi.fn(),
+    getUser: vi.fn(),
+    resetPasswordForEmail: vi.fn(),
+    getBetterAuthInstance: vi.fn(),
   },
 }));
-vi.mock('../../../src/lib/api/client', () => ({ supabase: supabaseMock }));
+const checkDatabaseIdentity = vi.hoisted(() => vi.fn());
+vi.mock('../../../src/lib/api/client', () => ({ neon: neonMock, checkDatabaseIdentity }));
 
 const businessesMock = vi.hoisted(() => ({
   getBusinessById: vi.fn(),
@@ -45,13 +48,18 @@ const {
   switchAccount,
   resolveSessionAfterLogin,
   completeOnboarding,
-  setForcedPassword,
+  sendPasswordLink,
+  sendForcedPasswordLink,
+  resetPasswordWithToken,
+  IDENTITY_ERROR,
 } = await import('../../../src/lib/actions/auth');
 const { currentUserId, currentBusinessId, currentUserRole, currentBusiness, businessAccess, isBusinessBlocked } =
   await import('../../../src/lib/stores/session');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  checkDatabaseIdentity.mockResolvedValue(true);
   businessAccessMock.getMyBusinessAccess.mockResolvedValue(ACTIVE_ACCESS);
   businessAccess.set(null);
   currentUserId.set(null);
@@ -96,7 +104,7 @@ describe('buildSignUpRedirectUrl', () => {
 
 describe('signInOrSignUp', () => {
   it('si el login funciona, no intenta registrar una cuenta nueva', async () => {
-    supabaseMock.auth.signInWithPassword.mockResolvedValue({ error: null });
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: null });
 
     const result = await signInOrSignUp({
       email: 'a@b.com',
@@ -106,12 +114,12 @@ describe('signInOrSignUp', () => {
     });
 
     expect(result).toEqual({ status: 'signed_in' });
-    expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
+    expect(neonMock.auth.signUp).not.toHaveBeenCalled();
   });
 
   it('si el login falla, intenta registrar una cuenta con el redirect de la invitación', async () => {
-    supabaseMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid credentials' } });
-    supabaseMock.auth.signUp.mockResolvedValue({ error: null });
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid credentials' } });
+    neonMock.auth.signUp.mockResolvedValue({ error: null });
 
     const result = await signInOrSignUp({
       email: 'nueva@b.com',
@@ -121,19 +129,32 @@ describe('signInOrSignUp', () => {
     });
 
     expect(result).toEqual({ status: 'signup_email_sent' });
-    expect(supabaseMock.auth.signUp).toHaveBeenCalledWith({
+    expect(neonMock.auth.signUp).toHaveBeenCalledWith({
       email: 'nueva@b.com',
       password: 'secret1',
       options: {
         emailRedirectTo: 'https://app.test/?invite=EMPABC123&empname=Ana',
-        data: { terms_accepted_at: expect.any(String), terms_version: '2026-09-27' },
+        data: { displayName: 'Ana' },
       },
     });
   });
 
+  it('sin verificación de correo, el registro abre la sesión de inmediato (signed_in) y recuerda la aceptación de términos', async () => {
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid credentials' } });
+    neonMock.auth.signUp.mockResolvedValue({ data: { user: { id: 'u9' }, session: { access_token: 'x' } }, error: null });
+
+    const result = await signInOrSignUp({ email: 'nueva@b.com', password: 'secret1', invite: null, redirectBaseUrl: 'https://app.test/' });
+
+    expect(result).toEqual({ status: 'signed_in' });
+    expect(neonMock.auth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ options: expect.objectContaining({ data: { displayName: 'nueva' } }) })
+    );
+    expect(JSON.parse(localStorage.getItem('ge_terms_pending') ?? 'null')).toEqual({ at: expect.any(String), version: '2026-09-27' });
+  });
+
   it('si tanto el login como el registro fallan, devuelve el error', async () => {
-    supabaseMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'bad creds' } });
-    supabaseMock.auth.signUp.mockResolvedValue({ error: { message: 'email ya registrado' } });
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'bad creds' } });
+    neonMock.auth.signUp.mockResolvedValue({ error: { message: 'email ya registrado' } });
 
     const result = await signInOrSignUp({
       email: 'x@b.com',
@@ -148,29 +169,29 @@ describe('signInOrSignUp', () => {
   const LOGIN = { email: 'ana@b.com', password: 'otra-clave', invite: null, redirectBaseUrl: 'https://app.test/' };
 
   it('si el correo ya tiene cuenta (signUp sin identidades), avisa que existe en vez de "revisa tu correo"', async () => {
-    supabaseMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials', code: 'invalid_credentials' } });
-    supabaseMock.auth.signUp.mockResolvedValue({ data: { user: { id: 'u1', identities: [] } }, error: null });
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials', code: 'invalid_credentials' } });
+    neonMock.auth.signUp.mockResolvedValue({ data: { user: { id: 'u1', identities: [] } }, error: null });
 
     expect(await signInOrSignUp(LOGIN)).toEqual({ status: 'account_exists' });
   });
 
   it('con la confirmación por correo apagada, user_already_exists también es "la cuenta existe"', async () => {
-    supabaseMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials', code: 'invalid_credentials' } });
-    supabaseMock.auth.signUp.mockResolvedValue({ data: { user: null }, error: { message: 'User already registered', code: 'user_already_exists' } });
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials', code: 'invalid_credentials' } });
+    neonMock.auth.signUp.mockResolvedValue({ data: { user: null }, error: { message: 'User already registered', code: 'user_already_exists' } });
 
     expect(await signInOrSignUp(LOGIN)).toEqual({ status: 'account_exists' });
   });
 
   it('una cuenta sin confirmar no se vuelve a registrar ni dispara otro correo', async () => {
-    supabaseMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Email not confirmed', code: 'email_not_confirmed' } });
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Email not confirmed', code: 'email_not_confirmed' } });
 
     expect(await signInOrSignUp(LOGIN)).toEqual({ status: 'email_not_confirmed' });
-    expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
+    expect(neonMock.auth.signUp).not.toHaveBeenCalled();
   });
 
   it('un registro nuevo de verdad (con identidad) sigue pidiendo revisar el correo', async () => {
-    supabaseMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials', code: 'invalid_credentials' } });
-    supabaseMock.auth.signUp.mockResolvedValue({ data: { user: { id: 'u2', identities: [{ provider: 'email' }] } }, error: null });
+    neonMock.auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials', code: 'invalid_credentials' } });
+    neonMock.auth.signUp.mockResolvedValue({ data: { user: { id: 'u2', identities: [{ provider: 'email' }] } }, error: null });
 
     expect(await signInOrSignUp(LOGIN)).toEqual({ status: 'signup_email_sent' });
   });
@@ -242,6 +263,34 @@ describe('resolveSessionAfterLogin', () => {
       onboarding_completed: false,
     });
     expect(result.business).toEqual({ id: 'user-4', name: 'Mi Salón', onboarding_completed: false });
+  });
+
+  it('si la base no reconoce la sesión, falla ANTES de leer ningún dato (una lectura anónima devolvería «nada»)', async () => {
+    checkDatabaseIdentity.mockResolvedValue(false);
+
+    await expect(resolveSessionAfterLogin('user-x', null)).rejects.toThrow(IDENTITY_ERROR);
+
+    expect(checkDatabaseIdentity).toHaveBeenCalledWith('user-x');
+    expect(businessAccessMock.getMyBusinessAccess).not.toHaveBeenCalled();
+    expect(businessesMock.getBusinessById).not.toHaveBeenCalled();
+  });
+
+  it('admin nuevo con aceptación de términos pendiente: la constancia viaja al crear el negocio (y se consume)', async () => {
+    localStorage.setItem('ge_terms_pending', JSON.stringify({ at: '2026-12-01T10:00:00.000Z', version: '2026-09-27' }));
+    businessMembersMock.getMembershipByUserId.mockResolvedValue(null);
+    businessesMock.getBusinessById.mockResolvedValue(null);
+    businessesMock.createBusiness.mockResolvedValue({ id: 'user-7' });
+
+    await resolveSessionAfterLogin('user-7', null);
+
+    expect(businessesMock.createBusiness).toHaveBeenCalledWith({
+      id: 'user-7',
+      name: 'Mi Salón',
+      onboarding_completed: false,
+      terms_accepted_at: '2026-12-01T10:00:00.000Z',
+      terms_version: '2026-09-27',
+    });
+    expect(localStorage.getItem('ge_terms_pending')).toBeNull();
   });
 
   it('un empleado sin negocio todavía NO dispara la creación (solo un admin puede)', async () => {
@@ -330,12 +379,45 @@ describe('completeOnboarding', () => {
   });
 });
 
-describe('setForcedPassword', () => {
-  it('llama a auth.updateUser con la nueva contraseña', async () => {
-    supabaseMock.auth.updateUser.mockResolvedValue({ error: null });
-    const result = await setForcedPassword('nueva-clave-1');
-    expect(supabaseMock.auth.updateUser).toHaveBeenCalledWith({ password: 'nueva-clave-1' });
+describe('contraseña por enlace de correo (Neon Auth no cambia la contraseña desde una sesión abierta)', () => {
+  it('sendPasswordLink pide el enlace con ?reset=1 como destino', async () => {
+    neonMock.auth.resetPasswordForEmail.mockResolvedValue({ error: null });
+    const result = await sendPasswordLink('a@b.com', 'https://app.test/');
+    expect(neonMock.auth.resetPasswordForEmail).toHaveBeenCalledWith('a@b.com', { redirectTo: 'https://app.test/?reset=1' });
     expect(result.error).toBeNull();
+  });
+
+  it('sendPasswordLink devuelve el error del servicio', async () => {
+    neonMock.auth.resetPasswordForEmail.mockResolvedValue({ error: { message: 'sin correo' } });
+    expect((await sendPasswordLink('a@b.com', 'https://app.test/')).error).toEqual({ message: 'sin correo' });
+  });
+
+  it('sendForcedPasswordLink usa el correo de la sesión actual', async () => {
+    neonMock.auth.getUser.mockResolvedValue({ data: { user: { email: 'yo@salon.com' } } });
+    neonMock.auth.resetPasswordForEmail.mockResolvedValue({ error: null });
+    const result = await sendForcedPasswordLink('https://app.test/');
+    expect(result).toEqual({ error: null, email: 'yo@salon.com' });
+    expect(neonMock.auth.resetPasswordForEmail).toHaveBeenCalledWith('yo@salon.com', { redirectTo: 'https://app.test/?reset=1' });
+  });
+
+  it('sendForcedPasswordLink sin correo legible avisa y no pide ningún enlace', async () => {
+    neonMock.auth.getUser.mockResolvedValue({ data: { user: null } });
+    const result = await sendForcedPasswordLink('https://app.test/');
+    expect(result.error?.message).toMatch(/correo/);
+    expect(neonMock.auth.resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+
+  it('resetPasswordWithToken guarda la contraseña con el token del enlace', async () => {
+    const resetPassword = vi.fn().mockResolvedValue({ error: null });
+    neonMock.auth.getBetterAuthInstance.mockReturnValue({ resetPassword });
+    const result = await resetPasswordWithToken('tok-1', 'nueva-clave-1');
+    expect(resetPassword).toHaveBeenCalledWith({ newPassword: 'nueva-clave-1', token: 'tok-1' });
+    expect(result.error).toBeNull();
+  });
+
+  it('resetPasswordWithToken propaga un token vencido', async () => {
+    neonMock.auth.getBetterAuthInstance.mockReturnValue({ resetPassword: vi.fn().mockResolvedValue({ error: { message: 'invalid token' } }) });
+    expect((await resetPasswordWithToken('viejo', 'nueva-clave-1')).error).toEqual({ message: 'invalid token' });
   });
 });
 
@@ -343,11 +425,11 @@ describe('signOut', () => {
   it('cierra sesión y limpia los stores', async () => {
     currentUserId.set('user-1');
     currentBusinessId.set('biz-1');
-    supabaseMock.auth.signOut.mockResolvedValue({ error: null });
+    neonMock.auth.signOut.mockResolvedValue({ error: null });
 
     await signOut();
 
-    expect(supabaseMock.auth.signOut).toHaveBeenCalled();
+    expect(neonMock.auth.signOut).toHaveBeenCalled();
     expect(get(currentUserId)).toBeNull();
     expect(get(currentBusinessId)).toBeNull();
   });
@@ -355,9 +437,9 @@ describe('signOut', () => {
 
 describe('signInWithGoogle', () => {
   it('pide a Google mostrar el selector de cuentas', async () => {
-    supabaseMock.auth.signInWithOAuth.mockResolvedValue({ error: null });
+    neonMock.auth.signInWithOAuth.mockResolvedValue({ error: null });
     await signInWithGoogle('https://app.test/');
-    expect(supabaseMock.auth.signInWithOAuth).toHaveBeenCalledWith({
+    expect(neonMock.auth.signInWithOAuth).toHaveBeenCalledWith({
       provider: 'google',
       options: { redirectTo: 'https://app.test/', queryParams: { prompt: 'select_account' } },
     });
@@ -367,9 +449,9 @@ describe('signInWithGoogle', () => {
 describe('switchAccount', () => {
   it('cierra la sesión marcando el cambio de cuenta (el cierre no lleva a la landing)', async () => {
     sessionStorage.clear();
-    supabaseMock.auth.signOut.mockResolvedValue({ error: null });
+    neonMock.auth.signOut.mockResolvedValue({ error: null });
     await switchAccount();
-    expect(supabaseMock.auth.signOut).toHaveBeenCalled();
+    expect(neonMock.auth.signOut).toHaveBeenCalled();
     expect(sessionStorage.getItem('gestorSwitchAccount')).toBe('1');
   });
 });

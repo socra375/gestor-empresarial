@@ -5,11 +5,11 @@ import { expectNoA11yViolations } from '../../support/axe';
 const accountActionsMock = vi.hoisted(() => ({ getAccountInfo: vi.fn() }));
 vi.mock('../../../../src/lib/actions/account', () => accountActionsMock);
 
-const authActionsMock = vi.hoisted(() => ({ setForcedPassword: vi.fn(), switchAccount: vi.fn() }));
+const authActionsMock = vi.hoisted(() => ({ sendForcedPasswordLink: vi.fn(), switchAccount: vi.fn() }));
 vi.mock('../../../../src/lib/actions/auth', async () => {
   const actual =
     await vi.importActual<typeof import('../../../../src/lib/actions/auth')>('../../../../src/lib/actions/auth');
-  return { ...actual, setForcedPassword: authActionsMock.setForcedPassword, switchAccount: authActionsMock.switchAccount };
+  return { ...actual, sendForcedPasswordLink: authActionsMock.sendForcedPasswordLink, switchAccount: authActionsMock.switchAccount };
 });
 
 const { default: AccountTab } = await import('../../../../src/lib/components/settings/AccountTab.svelte');
@@ -37,31 +37,29 @@ describe('AccountTab', () => {
 
   it('el botón de contraseña revela el formulario, oculto por defecto', async () => {
     render(AccountTab);
-    expect(screen.queryByLabelText('Nueva Contraseña')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Enviar enlace al correo' })).toBeNull();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Contraseña' }));
-    expect(screen.getByLabelText('Nueva Contraseña')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Enviar enlace al correo' })).toBeTruthy();
   });
 
-  it('con menos de 6 caracteres, avisa y no llama a setForcedPassword', async () => {
+  it('envía el enlace de contraseña al correo y avisa a dónde (Neon no cambia la contraseña con la sesión abierta)', async () => {
+    authActionsMock.sendForcedPasswordLink.mockResolvedValue({ error: null, email: 'ana@example.com' });
     render(AccountTab);
     await fireEvent.click(screen.getByRole('button', { name: 'Contraseña' }));
-    await fireEvent.input(screen.getByLabelText('Nueva Contraseña'), { target: { value: '123' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Guardar Contraseña' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Enviar enlace al correo' }));
 
-    expect((await screen.findByRole('alert')).textContent).toBe('La contraseña debe tener al menos 6 caracteres.');
-    expect(authActionsMock.setForcedPassword).not.toHaveBeenCalled();
+    expect(authActionsMock.sendForcedPasswordLink).toHaveBeenCalledTimes(1);
+    expect((await screen.findByRole('status')).textContent).toContain('ana@example.com');
   });
 
-  it('con una contraseña válida, la guarda y muestra éxito', async () => {
-    authActionsMock.setForcedPassword.mockResolvedValue({ error: null });
+  it('si falla el envío, muestra el error', async () => {
+    authActionsMock.sendForcedPasswordLink.mockResolvedValue({ error: { message: 'sin red' }, email: '' });
     render(AccountTab);
     await fireEvent.click(screen.getByRole('button', { name: 'Contraseña' }));
-    await fireEvent.input(screen.getByLabelText('Nueva Contraseña'), { target: { value: 'clave-segura' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Guardar Contraseña' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Enviar enlace al correo' }));
 
-    expect(authActionsMock.setForcedPassword).toHaveBeenCalledWith('clave-segura');
-    expect(await screen.findByText('¡Listo! Ya puedes iniciar sesión con tu correo y esta contraseña.')).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toContain('sin red');
   });
 
   it('sin violaciones de accesibilidad (axe-core), con el formulario de contraseña abierto', async () => {

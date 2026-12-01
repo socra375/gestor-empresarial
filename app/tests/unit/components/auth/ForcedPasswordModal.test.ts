@@ -2,12 +2,12 @@ import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/svelte';
 import { expectNoA11yViolations } from '../../support/axe';
 
-const authActionsMock = vi.hoisted(() => ({ setForcedPassword: vi.fn() }));
+const authActionsMock = vi.hoisted(() => ({ sendForcedPasswordLink: vi.fn() }));
 vi.mock('../../../../src/lib/actions/auth', async () => {
   const actual = await vi.importActual<typeof import('../../../../src/lib/actions/auth')>(
     '../../../../src/lib/actions/auth'
   );
-  return { ...actual, setForcedPassword: authActionsMock.setForcedPassword };
+  return { ...actual, sendForcedPasswordLink: authActionsMock.sendForcedPasswordLink };
 });
 
 const { default: ForcedPasswordModal } = await import('../../../../src/lib/components/auth/ForcedPasswordModal.svelte');
@@ -21,37 +21,29 @@ describe('ForcedPasswordModal', () => {
     expect(screen.getByRole('dialog', { name: 'Crea tu contraseña obligatoria' })).toBeTruthy();
   });
 
-  it('con menos de 6 caracteres, avisa y no llama a setForcedPassword', async () => {
-    render(ForcedPasswordModal, { props: { onSaved: vi.fn() } });
-
-    await fireEvent.input(screen.getByLabelText('Nueva Contraseña Admin'), { target: { value: '123' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Establecer Contraseña y Entrar' }));
-
-    expect((await screen.findByRole('alert')).textContent).toBe('La contraseña debe tener al menos 6 caracteres.');
-    expect(authActionsMock.setForcedPassword).not.toHaveBeenCalled();
-  });
-
-  it('con una contraseña válida, la guarda y avisa al padre', async () => {
-    authActionsMock.setForcedPassword.mockResolvedValue({ error: null });
+  it('envía el enlace al correo y, una vez enviado, deja continuar', async () => {
+    authActionsMock.sendForcedPasswordLink.mockResolvedValue({ error: null, email: 'yo@salon.com' });
     const onSaved = vi.fn();
     render(ForcedPasswordModal, { props: { onSaved } });
 
-    await fireEvent.input(screen.getByLabelText('Nueva Contraseña Admin'), { target: { value: 'clave-segura-1' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Establecer Contraseña y Entrar' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Enviar enlace al correo' }));
 
-    expect(authActionsMock.setForcedPassword).toHaveBeenCalledWith('clave-segura-1');
-    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(authActionsMock.sendForcedPasswordLink).toHaveBeenCalledTimes(1);
+    expect((await screen.findByRole('status')).textContent).toContain('yo@salon.com');
+    expect(onSaved).not.toHaveBeenCalled();
+    await fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(onSaved).toHaveBeenCalled();
   });
 
-  it('si falla al guardar, muestra el error y no avisa al padre', async () => {
-    authActionsMock.setForcedPassword.mockResolvedValue({ error: { message: 'sesión expirada' } });
+  it('si falla el envío, muestra el error y no deja continuar', async () => {
+    authActionsMock.sendForcedPasswordLink.mockResolvedValue({ error: { message: 'sin correo' }, email: '' });
     const onSaved = vi.fn();
     render(ForcedPasswordModal, { props: { onSaved } });
 
-    await fireEvent.input(screen.getByLabelText('Nueva Contraseña Admin'), { target: { value: 'clave-segura-1' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Establecer Contraseña y Entrar' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Enviar enlace al correo' }));
 
-    expect((await screen.findByRole('alert')).textContent).toBe('Error guardando contraseña: sesión expirada');
+    expect((await screen.findByRole('alert')).textContent).toBe('Error guardando contraseña: sin correo');
+    expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
     expect(onSaved).not.toHaveBeenCalled();
   });
 

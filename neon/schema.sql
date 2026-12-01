@@ -52,6 +52,8 @@ create table if not exists businesses (
   language text default 'es',
   theme text default 'dark',
   background_url text,
+  terms_accepted_at timestamptz,
+  terms_version text,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );

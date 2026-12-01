@@ -4,7 +4,7 @@
   import { fade } from 'svelte/transition';
   import { t, locale } from './lib/stores/locale';
   import { isLocale } from './lib/i18n';
-  import { supabase, isSupabaseConfigured } from './lib/api/client';
+  import { neon } from './lib/api/client';
   import {
     currentBusiness,
     currentUserRole,
@@ -16,7 +16,7 @@
     resetSession,
   } from './lib/stores/session';
   import { showLoader, hideLoader } from './lib/stores/loader';
-  import { readPendingInviteFromUrl, resolveSessionAfterLogin, signOut, type PendingInvite } from './lib/actions/auth';
+  import { readPendingInviteFromUrl, resolveSessionAfterLogin, signOut, IDENTITY_ERROR, type PendingInvite } from './lib/actions/auth';
   import Loader from './lib/components/shared/Loader.svelte';
   import LegalScreen from './lib/components/legal/LegalScreen.svelte';
   import LegalFooter from './lib/components/legal/LegalFooter.svelte';
@@ -26,6 +26,7 @@
   import AuthScreen from './lib/components/auth/AuthScreen.svelte';
   import OnboardingScreen from './lib/components/auth/OnboardingScreen.svelte';
   import ForcedPasswordModal from './lib/components/auth/ForcedPasswordModal.svelte';
+  import ResetPasswordScreen from './lib/components/auth/ResetPasswordScreen.svelte';
   import BlockedScreen from './lib/components/auth/BlockedScreen.svelte';
   import { isPaidPlan, setPendingTrial } from './lib/utils/pendingTrial';
   import { showsLandingAfter } from './lib/utils/landing';
@@ -96,6 +97,9 @@
   let resolving = $state(false);
   let pendingInvite = $state<PendingInvite | null>(null);
   let inviteError = $state<string | null>(null);
+  let sessionError = $state(false);
+  // Llegada desde el enlace del correo para crear la contraseña: ?reset=1&token=… (sin token: venció).
+  let resetState = $state<{ token: string | null } | null>(null);
   let showForcedPassword = $state(false);
   let showSessionBanner = $state(false);
   // Landing solo para quien nunca entró a esta app en este navegador --
@@ -165,12 +169,10 @@
 
   onMount(() => {
     window.addEventListener('hashchange', handleHashChange);
-    if (!isSupabaseConfigured) {
-      finishBoot();
-      return () => window.removeEventListener('hashchange', handleHashChange);
-    }
-
     const startUrl = new URL(window.location.href);
+    if (startUrl.searchParams.get('reset') === '1') {
+      resetState = { token: startUrl.searchParams.get('token') };
+    }
     pendingInvite = readPendingInviteFromUrl(startUrl);
     // El plan de "Probar gratis" viaja en el link de confirmación del correo
     // por si se confirma en otro dispositivo.
@@ -189,7 +191,7 @@
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = neon.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
         // onAuthStateChange dispara de nuevo en cada refresh de token; ya
         // resuelta una vez la sesión, los siguientes eventos son no-ops.
@@ -209,6 +211,11 @@
             }
             inviteError = err;
             if (business?.language && isLocale(business.language)) locale.set(business.language);
+          })
+          .catch((err: unknown) => {
+            // La base no reconoce la sesión recién iniciada: se avisa en vez de mostrar un negocio vacío.
+            if (err instanceof Error && err.message === IDENTITY_ERROR) sessionError = true;
+            else console.error(err);
           })
           .finally(() => {
             resolving = false;
@@ -249,20 +256,23 @@
   <!-- El overlay de Loader ya cubre este estado. -->
 {:else if legalDoc}
   <LegalScreen doc={legalDoc} />
-{:else if !isSupabaseConfigured}
-  <main>
-    <h1>Gestión Salón</h1>
-    <p>
-      Faltan <code>VITE_SUPABASE_URL</code> / <code>VITE_SUPABASE_ANON_KEY</code> — copia
-      <code>.env.example</code> a <code>.env</code> y complétalas.
-    </p>
-  </main>
+{:else if resetState}
+  <ResetPasswordScreen
+    token={resetState.token}
+    onDone={() => {
+      resetState = null;
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }}
+  />
 {:else if !$isAuthenticated}
   {#if showLanding}
     <LandingScreen onEnter={dismissLanding} />
   {:else}
     {#if inviteError}
       <p role="alert">{$t('auth.invite_invalid', { msg: inviteError })}</p>
+    {/if}
+    {#if sessionError}
+      <p role="alert">{$t('auth.session_error')}</p>
     {/if}
     <AuthScreen {pendingInvite} />
   {/if}
