@@ -1,6 +1,8 @@
 <script lang="ts">
   import { t } from '../../stores/locale';
-  import { businessAccess } from '../../stores/session';
+  import { onMount } from 'svelte';
+  import { businessAccess, currentUserId } from '../../stores/session';
+  import { canExportData, exportBusinessData } from '../../actions/exportData';
   import { signOut } from '../../actions/auth';
   import { teamWhatsappHref } from '../../utils/whatsapp';
   import LegalFooter from '../legal/LegalFooter.svelte';
@@ -14,6 +16,31 @@
     status === 'blocked' ? 'blocked.body_blocked' : status === 'paused' ? 'blocked.body_paused' : 'blocked.body_expired'
   );
   const whatsappHref = $derived(teamWhatsappHref($t('blocked.whatsapp_message')));
+
+  // Con la prueba o el plan vencido (no bloqueado ni en pausa) la dueña aún puede llevarse sus datos.
+  let canExport = $state(false);
+  let exporting = $state<'xlsx' | 'csv' | null>(null);
+  let exportNote = $state<{ kind: 'error' | 'success'; text: string } | null>(null);
+
+  onMount(async () => {
+    const userId = $currentUserId;
+    if (status === 'expired' && userId) canExport = await canExportData(userId);
+  });
+
+  async function download(kind: 'xlsx' | 'csv') {
+    const userId = $currentUserId;
+    if (!userId || exporting) return;
+    exportNote = null;
+    exporting = kind;
+    try {
+      const { errors } = await exportBusinessData(kind, userId);
+      if (errors.length) exportNote = { kind: 'error', text: $t('blocked.export_partial', { msg: errors.join('; ') }) };
+    } catch (err) {
+      exportNote = { kind: 'error', text: $t('blocked.export_error', { msg: err instanceof Error ? err.message : String(err) }) };
+    } finally {
+      exporting = null;
+    }
+  }
 </script>
 
 <div class="blocked-page">
@@ -24,11 +51,28 @@
       <p class="blocked-reason">{$t('blocked.reason', { reason })}</p>
     {/if}
     <p class="blocked-safe">{$t('blocked.data_safe')}</p>
+    {#if canExport}
+      <section class="blocked-export" aria-labelledby="blocked-export-title">
+        <h2 id="blocked-export-title">{$t('blocked.export_title')}</h2>
+        <p>{$t('blocked.export_body')}</p>
+        <div class="blocked-actions">
+          <button type="button" class="export-primary" onclick={() => download('xlsx')} disabled={exporting !== null}>
+            {exporting === 'xlsx' ? $t('blocked.export_busy') : $t('blocked.export_xlsx')}
+          </button>
+          <button type="button" class="secondary" onclick={() => download('csv')} disabled={exporting !== null}>
+            {exporting === 'csv' ? $t('blocked.export_busy') : $t('blocked.export_csv')}
+          </button>
+        </div>
+        {#if exportNote}
+          <p role={exportNote.kind === 'error' ? 'alert' : 'status'} class="blocked-reason">{exportNote.text}</p>
+        {/if}
+      </section>
+    {/if}
     <div class="blocked-actions">
       <a href={whatsappHref} target="_blank" rel="noopener noreferrer" role="button">{$t('blocked.contact')}</a>
       <button type="button" class="secondary" onclick={() => signOut()}>{$t('blocked.logout')}</button>
     </div>
-    <div class="blocked-legal"><LegalFooter variant="dark" compact /></div>
+    <div class="blocked-legal"><LegalFooter compact /></div>
   </main>
 </div>
 
@@ -71,6 +115,29 @@
     border-radius: 8px;
     background: var(--surface-2);
     font-weight: 600;
+  }
+
+  .blocked-export {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .blocked-export h2 {
+    margin: 0 0 6px;
+    font-size: 1.1rem;
+  }
+
+  .export-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-fg);
+    font-weight: 600;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
   }
 
   .blocked-actions {

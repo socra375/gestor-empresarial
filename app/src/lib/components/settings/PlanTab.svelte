@@ -6,6 +6,7 @@
   import { fmtDate, fmtTime } from '../../utils/format';
   import { teamWhatsappHref } from '../../utils/whatsapp';
   import { legalHref } from '../../utils/legal';
+  import TrialCountdown from '../shared/TrialCountdown.svelte';
   import type { PaidPlan } from '../../types/businessAccess';
   import type { TranslationKey } from '../../i18n';
 
@@ -89,6 +90,7 @@
 </script>
 
 <div>
+  <TrialCountdown />
   <h2>{$t('cfg.plan_title')}</h2>
   {#if access?.is_super_admin}
     <p><strong>{$t('cfg.plan_super_admin')}</strong></p>

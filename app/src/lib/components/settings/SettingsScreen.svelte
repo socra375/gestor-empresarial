@@ -3,6 +3,7 @@
   import { t } from '../../stores/locale';
   import { currentBusinessId, currentBusiness } from '../../stores/session';
   import type { TranslationKey } from '../../i18n';
+  import TrialCountdown from '../shared/TrialCountdown.svelte';
   import AccountTab from './AccountTab.svelte';
   import PlanTab from './PlanTab.svelte';
   import BusinessTab from './BusinessTab.svelte';
@@ -55,6 +56,7 @@
 
   {#if $currentBusinessId}
     {#if activeTab === null}
+      <TrialCountdown compact onDetails={() => (activeTab = 'plan')} />
       <div class="settings-list">
         {#each TABS as tab (tab.key)}
           <button type="button" class="settings-row" onclick={() => (activeTab = tab.key)}>

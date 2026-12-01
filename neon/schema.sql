@@ -279,6 +279,24 @@ as $$
     );
 $$;
 
+-- Lectura: negocio nuevo, de un súper admin o con plan sin bloqueo ni pausa, AUNQUE haya vencido: al terminar la
+-- prueba el dueño sigue pudiendo ver y exportar sus datos, pero ya no escribir (ver business_access_active).
+-- ¿Puede escribir el negocio del usuario actual? (plan vigente). Sin argumento: no sirve para sondear negocios ajenos.
+create or replace function public.current_business_writable() returns boolean
+language sql stable security definer set search_path = public
+as $$ select business_access_active(resolve_business_id()); $$;
+
+create or replace function public.business_read_active(bid uuid) returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select not exists (select 1 from businesses where id = bid)
+    or exists (select 1 from super_admins where user_id = bid)
+    or exists (
+      select 1 from business_plans p
+      where p.business_id = bid and p.blocked_at is null and p.paused_at is null
+    );
+$$;
+
 create or replace function public.plan_default_modules(p_plan text) returns text[]
 language sql immutable set search_path = public
 as $$ select array['facturas','equipo','estadisticas']; $$;
@@ -308,12 +326,14 @@ language sql stable security definer set search_path = public
 as $$ select business_module_enabled(resolve_business_id(), p_module); $$;
 
 -- Negocio del usuario SOLO si su acceso está vigente (y, para un empleado, el módulo «equipo» activo).
--- Todas las políticas usan esto: con el negocio bloqueado, pausado o vencido, RLS lo oculta todo.
+-- Todas las políticas usan esto: con el negocio bloqueado o pausado, RLS lo oculta todo. Con el plan vencido
+-- solo el dueño lo ve (para exportar sus datos) y las escrituras siguen cerradas (is_current_business_admin).
 create or replace function public.get_current_business_id() returns uuid
 language sql stable security definer set search_path = public
 as $$
   select case
-    when not business_access_active(s.bid) then null
+    when not business_read_active(s.bid) then null
+    when not business_access_active(s.bid) and s.bid <> private.current_user_id() then null
     when s.bid <> private.current_user_id() and not business_module_enabled(s.bid, 'equipo') then null
     else s.bid
   end
@@ -324,12 +344,16 @@ $$;
 create or replace function public.is_current_business_admin() returns boolean
 language sql stable security definer set search_path = public
 as $$
-  select private.current_user_id() = get_current_business_id()
-    or exists (
-      select 1 from business_members bm
-      where bm.business_id = get_current_business_id()
-        and bm.user_id = private.current_user_id()
-        and bm.role = 'admin'
+  select get_current_business_id() is not null
+    and business_access_active(get_current_business_id())
+    and (
+      private.current_user_id() = get_current_business_id()
+      or exists (
+        select 1 from business_members bm
+        where bm.business_id = get_current_business_id()
+          and bm.user_id = private.current_user_id()
+          and bm.role = 'admin'
+      )
     );
 $$;
 
@@ -376,7 +400,8 @@ $$;
 -- ============================================================
 -- 4. TRIGGERS
 -- ============================================================
--- Negocio nuevo: 7 días de prueba y, si su correo VERIFICADO es el del dueño del SaaS, súper admin.
+-- Negocio nuevo: 7 días de prueba y, si su correo VERIFICADO es de una de las cuentas ilimitadas (las del dueño
+-- del SaaS), súper admin: sin vencimiento ni límites.
 create or replace function public.create_trial_plan() returns trigger
 language plpgsql security definer set search_path = public
 as $$
@@ -387,7 +412,7 @@ begin
   insert into super_admins (user_id)
   select u.id from neon_auth."user" u
   where u.id = new.id and u."emailVerified" is true
-    and lower(u.email) in ('marcosjimenezpolanco323@gmail.com')
+    and lower(u.email) in ('marcosjimenezpolanco323@gmail.com', 'ainovasystem3@gmail.com')
   on conflict (user_id) do nothing;
   return new;
 end;
@@ -791,23 +816,23 @@ alter table pending_deletions enable row level security;
 -- Negocio: lo ve quien tiene acceso vigente; cada usuario solo crea y modifica el suyo (id = su id).
 create policy select_own_business on businesses for select using (id = get_current_business_id());
 create policy insert_own_business on businesses for insert with check (id = (select private.current_user_id()));
-create policy update_own_business on businesses for update using (id = (select private.current_user_id()));
+create policy update_own_business on businesses for update using (id = (select private.current_user_id()) and current_business_writable());
 
 -- Miembros: solo puedes afiliarte a TI MISMO y a tu propio negocio; a los empleados los afilia
 -- redeem_invite_code. Sin la condición sobre user_id cualquiera afiliaría a otro dueño a su negocio.
 create policy select_team on business_members for select using (business_id = get_current_business_id());
 create policy admin_insert_members on business_members for insert
-  with check (business_id = (select private.current_user_id()) and user_id = (select private.current_user_id()));
-create policy admin_update_members on business_members for update using (business_id = (select private.current_user_id()));
-create policy admin_delete_members on business_members for delete using (business_id = (select private.current_user_id()));
+  with check (business_id = (select private.current_user_id()) and user_id = (select private.current_user_id()) and current_business_writable());
+create policy admin_update_members on business_members for update using (business_id = (select private.current_user_id()) and current_business_writable());
+create policy admin_delete_members on business_members for delete using (business_id = (select private.current_user_id()) and current_business_writable());
 
 create policy select_settings on business_settings for select using (business_id = get_current_business_id());
-create policy admin_upsert_settings_insert on business_settings for insert with check (business_id = (select private.current_user_id()));
-create policy admin_upsert_settings_update on business_settings for update using (business_id = (select private.current_user_id()));
+create policy admin_upsert_settings_insert on business_settings for insert with check (business_id = (select private.current_user_id()) and current_business_writable());
+create policy admin_upsert_settings_update on business_settings for update using (business_id = (select private.current_user_id()) and current_business_writable());
 
 create policy admin_manage_invites on employee_invites for all
-  using (business_id = (select private.current_user_id()) and current_business_has_module('equipo'))
-  with check (business_id = (select private.current_user_id()) and current_business_has_module('equipo'));
+  using (business_id = (select private.current_user_id()) and current_business_writable() and current_business_has_module('equipo'))
+  with check (business_id = (select private.current_user_id()) and current_business_writable() and current_business_has_module('equipo'));
 
 create policy select_plan on business_plans for select using (business_id = resolve_business_id());
 
@@ -869,6 +894,6 @@ revoke execute on all functions in schema public from public, anonymous, authent
 grant execute on function
   public.get_current_business_id(), public.is_current_business_admin(), public.resolve_business_id(),
   public.current_business_has_module(text), public.get_my_business_access(), public.create_telegram_link_code(),
-  public.choose_trial_plan(text), public.redeem_invite_code(text, text)
+  public.choose_trial_plan(text), public.redeem_invite_code(text, text), public.current_business_writable()
   to authenticated;
 grant execute on function public.whoami() to authenticated, anonymous;

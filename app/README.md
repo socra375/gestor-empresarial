@@ -50,6 +50,14 @@ token de cada usuario.
 `neon/schema.sql` es el esquema completo (tablas, funciones, reglas RLS y permisos) y se aplica sobre un proyecto de
 Neon con Neon Auth y la Data API activados. `src/lib/types/database.types.ts` está redactado a mano a partir de él.
 
+## Prueba de 7 días
+
+Cada negocio nuevo recibe 7 días de prueba (`create_trial_plan`, en `neon/schema.sql`). El cronómetro está en
+Configuración → Cambiar de plan (y un aviso en los últimos 2 días). Al vencer, la base deja al dueño **leer** su negocio
+pero no escribir (`business_read_active` / `current_business_writable`) y la pantalla «Tu plan venció» ofrece descargar
+todos sus datos en Excel o CSV (`src/lib/utils/export.ts`, sin dependencias). Bloqueado o en pausa no se puede ni leer.
+Las cuentas con correo verificado marcosjimenezpolanco323@gmail.com y ainovasystem3@gmail.com no vencen.
+
 ## Tema y diseño
 
 Los colores, la tipografía (Figtree y Gabarito, servidas desde el propio sitio) y las sombras viven en

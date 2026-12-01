@@ -45,6 +45,7 @@
       <div class="hero-copy">
         <h1><span>Organiza tu negocio.</span><span>Controla tus citas.</span><span>Conoce tu empresa.</span></h1>
         <p>Agenda, clientes, pagos y estadísticas de tu salón, peluquería o spa en un solo lugar.</p>
+        <p class="hero-trial">7 días de prueba gratis · sin tarjeta</p>
         <div class="actions">
           <button type="button" class="btn btn-primary" onclick={() => onEnter()}>Probar gratis</button>
           <a class="btn btn-ghost" href="#demo">Ver cómo funciona</a>
@@ -133,7 +134,7 @@
       <div class="wrap">
         <div class="plans-head">
           <h2>Un plan para cada etapa de tu negocio</h2>
-          <p>Empieza gratis, sin tarjeta. Cambia de plan cuando quieras — lo coordinás directo con nuestro equipo.</p>
+          <p>Empieza con 7 días de prueba gratis, sin tarjeta. Cambia de plan cuando quieras — lo coordinás directo con nuestro equipo.</p>
         </div>
 
         <div class="plan-grid">
@@ -347,6 +348,13 @@
     max-width: 46ch;
     font-size: 1.15rem;
     color: rgba(255, 255, 255, 0.9);
+  }
+
+  .hero-copy p.hero-trial {
+    margin-top: 14px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--primary-on-graphite);
   }
 
   .actions {

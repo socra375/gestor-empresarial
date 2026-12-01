@@ -18,6 +18,7 @@
   import { showLoader, hideLoader } from './lib/stores/loader';
   import { readPendingInviteFromUrl, resolveSessionAfterLogin, signOut, IDENTITY_ERROR, type PendingInvite } from './lib/actions/auth';
   import Loader from './lib/components/shared/Loader.svelte';
+  import TrialCountdown from './lib/components/shared/TrialCountdown.svelte';
   import ThemeToggle from './lib/components/shared/ThemeToggle.svelte';
   import LegalScreen from './lib/components/legal/LegalScreen.svelte';
   import LegalFooter from './lib/components/legal/LegalFooter.svelte';
@@ -44,7 +45,7 @@
   /** Un solo uso: el Dashboard pide abrir el formulario de nueva cita de una vez al llegar a Agenda. */
   let agendaAutoOpen = $state(false);
   /** Igual, para saltar directo a una pestaña de Configuración desde el checklist de primeros pasos. */
-  let settingsInitialTab = $state<'services' | 'customers' | null>(null);
+  let settingsInitialTab = $state<'services' | 'customers' | 'plan' | null>(null);
 
   // Sin el módulo de estadísticas no hay Inicio: se arranca en Agenda.
   $effect(() => {
@@ -337,6 +338,18 @@
         <span class="mbrand-name">{$currentBusiness?.name ?? 'AINova Management'}</span>
         <ThemeToggle class="mbrand-theme" />
       </div>
+
+      {#if activeSection !== 'settings'}
+        <TrialCountdown
+          compact
+          inset
+          onlyWhenClose
+          onDetails={() => {
+            goToSection('settings');
+            settingsInitialTab = 'plan';
+          }}
+        />
+      {/if}
 
       {#if showSessionBanner}
         <p class="session-banner" transition:fade={{ duration: 200 }}>
