@@ -28,7 +28,7 @@
       <a href={whatsappHref} target="_blank" rel="noopener noreferrer" role="button">{$t('blocked.contact')}</a>
       <button type="button" class="secondary" onclick={() => signOut()}>{$t('blocked.logout')}</button>
     </div>
-    <div class="blocked-legal"><LegalFooter compact /></div>
+    <div class="blocked-legal"><LegalFooter variant="dark" compact /></div>
   </main>
 </div>
 
@@ -41,7 +41,7 @@
     align-items: center;
     justify-content: center;
     padding: 32px 16px;
-    background: linear-gradient(135deg, #2e0a1e 0%, #5b1a3b 55%, #8a2f55 100%);
+    background: linear-gradient(135deg, #0f1311 0%, #14352b 55%, #065f46 100%);
   }
 
   .blocked-legal {
@@ -52,8 +52,8 @@
     width: min(520px, 100%);
     padding: 32px 28px;
     border-radius: 16px;
-    background: #fffaf7;
-    color: #3a1a2a;
+    background: var(--bg);
+    color: var(--text);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   }
 
@@ -69,7 +69,7 @@
   .blocked-safe {
     padding: 10px 12px;
     border-radius: 8px;
-    background: #f7eef1;
+    background: var(--surface-2);
     font-weight: 600;
   }
 

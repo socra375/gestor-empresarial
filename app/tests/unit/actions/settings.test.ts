@@ -3,10 +3,12 @@ import { get } from 'svelte/store';
 
 const businessesApiMock = vi.hoisted(() => ({
   updateBusiness: vi.fn(),
-  uploadBusinessLogo: vi.fn(),
-  getBusinessLogoPublicUrl: vi.fn(),
 }));
 vi.mock('../../../src/lib/api/businesses', () => businessesApiMock);
+
+// Sin almacenamiento de archivos (Neon): el logo y el fondo se reducen y se guardan como data URL.
+const imageMock = vi.hoisted(() => ({ imageFileToDataUrl: vi.fn() }));
+vi.mock('../../../src/lib/utils/image', () => imageMock);
 
 const activityLogApiMock = vi.hoisted(() => ({ logActivity: vi.fn() }));
 vi.mock('../../../src/lib/api/activityLog', () => activityLogApiMock);
@@ -47,7 +49,7 @@ describe('updateBusinessInfo', () => {
     );
 
     expect(result).toEqual({ logoUploadError: null });
-    expect(businessesApiMock.uploadBusinessLogo).not.toHaveBeenCalled();
+    expect(imageMock.imageFileToDataUrl).not.toHaveBeenCalled();
     expect(businessesApiMock.updateBusiness).toHaveBeenCalledWith(
       'biz-1',
       expect.objectContaining({ name: 'Salón Nuevo', logo_url: 'https://old-logo' })
@@ -59,9 +61,8 @@ describe('updateBusinessInfo', () => {
     });
   });
 
-  it('con un logo nuevo, lo sube y usa la URL pública resultante', async () => {
-    businessesApiMock.uploadBusinessLogo.mockResolvedValue(undefined);
-    businessesApiMock.getBusinessLogoPublicUrl.mockReturnValue('https://new-logo.png');
+  it('con un logo nuevo, lo reduce a data URL y lo guarda en el negocio', async () => {
+    imageMock.imageFileToDataUrl.mockResolvedValue('data:image/png;base64,NUEVO');
     businessesApiMock.updateBusiness.mockResolvedValue(undefined);
     const file = new File(['x'], 'logo.png', { type: 'image/png' });
 
@@ -70,16 +71,16 @@ describe('updateBusinessInfo', () => {
       'Actualizó datos del negocio'
     );
 
-    expect(businessesApiMock.uploadBusinessLogo).toHaveBeenCalledWith('biz-1/logo.png', file);
+    expect(imageMock.imageFileToDataUrl).toHaveBeenCalledWith(file, { maxSide: 320, type: 'image/png' });
     expect(result).toEqual({ logoUploadError: null });
     expect(businessesApiMock.updateBusiness).toHaveBeenCalledWith(
       'biz-1',
-      expect.objectContaining({ logo_url: 'https://new-logo.png' })
+      expect.objectContaining({ logo_url: 'data:image/png;base64,NUEVO' })
     );
   });
 
-  it('si el logo falla al subir, igual guarda el resto de los datos con la URL anterior', async () => {
-    businessesApiMock.uploadBusinessLogo.mockRejectedValue(new Error('bucket lleno'));
+  it('si el logo no se puede procesar, igual guarda el resto de los datos con el logo anterior', async () => {
+    imageMock.imageFileToDataUrl.mockRejectedValue(new Error('imagen muy pesada'));
     businessesApiMock.updateBusiness.mockResolvedValue(undefined);
     const file = new File(['x'], 'logo.png', { type: 'image/png' });
 
@@ -88,7 +89,7 @@ describe('updateBusinessInfo', () => {
       'Actualizó datos del negocio'
     );
 
-    expect(result).toEqual({ logoUploadError: 'bucket lleno' });
+    expect(result).toEqual({ logoUploadError: 'imagen muy pesada' });
     expect(businessesApiMock.updateBusiness).toHaveBeenCalledWith(
       'biz-1',
       expect.objectContaining({ logo_url: 'https://old-logo' })
@@ -112,9 +113,8 @@ describe('updateBusinessLanguage', () => {
 });
 
 describe('updateBusinessAppearance', () => {
-  it('sube el fondo con un sufijo anti-caché y lo guarda', async () => {
-    businessesApiMock.uploadBusinessLogo.mockResolvedValue(undefined);
-    businessesApiMock.getBusinessLogoPublicUrl.mockReturnValue('https://bg.png');
+  it('reduce el fondo a data URL JPEG y lo guarda', async () => {
+    imageMock.imageFileToDataUrl.mockResolvedValue('data:image/jpeg;base64,FONDO');
     businessesApiMock.updateBusiness.mockResolvedValue(undefined);
     const file = new File(['x'], 'bg.png', { type: 'image/png' });
 
@@ -123,20 +123,20 @@ describe('updateBusinessAppearance', () => {
       'Actualizó personalización'
     );
 
-    expect(businessesApiMock.uploadBusinessLogo).toHaveBeenCalledWith('biz-1/background.png', file);
+    expect(imageMock.imageFileToDataUrl).toHaveBeenCalledWith(file, { maxSide: 1280, type: 'image/jpeg', quality: 0.8 });
     expect(businessesApiMock.updateBusiness).toHaveBeenCalledWith(
       'biz-1',
-      expect.objectContaining({ background_url: expect.stringMatching(/^https:\/\/bg\.png\?t=\d+$/) })
+      expect.objectContaining({ background_url: 'data:image/jpeg;base64,FONDO' })
     );
   });
 
-  it('si la subida del fondo falla, aborta sin guardar nada (no como el logo)', async () => {
-    businessesApiMock.uploadBusinessLogo.mockRejectedValue(new Error('bucket lleno'));
+  it('si el fondo no se puede procesar, aborta sin guardar nada (no como el logo)', async () => {
+    imageMock.imageFileToDataUrl.mockRejectedValue(new Error('imagen muy pesada'));
     const file = new File(['x'], 'bg.png', { type: 'image/png' });
 
     await expect(
       updateBusinessAppearance({ businessId: 'biz-1', backgroundFile: file, currentBackgroundUrl: null }, 'x')
-    ).rejects.toThrow('bucket lleno');
+    ).rejects.toThrow('imagen muy pesada');
     expect(businessesApiMock.updateBusiness).not.toHaveBeenCalled();
   });
 });

@@ -1,29 +1,7 @@
 /*
- * Base visual del negocio (Fase 7, post-corte): antes de esto, toda la app
- * salvo el Dashboard no tenía ni un solo estilo -- el resto de las
- * pantallas ya usaba clases como .card/.table-responsive/.sr-only
- * anticipando una hoja de estilos compartida que nunca se escribió.
- * Los tokens son los mismos del index.html legado (marca real), solo en
- * modo oscuro por ahora -- no hay todavía un selector de tema en la app
- * nueva, así que fijar un solo modo es más consistente que depender de
- * las preferencias del sistema de quien mire la pantalla.
+ * Base visual de la app. Los colores y las tipografías viven en theme.css (tokens AINova, tema claro / oscuro /
+ * automático): aquí solo hay estructura y componentes comunes, y nada lleva un color escrito a mano.
  */
-:root {
-  --bg-primary: #0b1120;
-  --bg-card: #141b2e;
-  --accent-profit: #00d9a3;
-  --accent-expense: #ff5a5f;
-  --accent-recommend: #f5b942;
-  --accent-agenda: #8b5cf6;
-  --text-primary: #e8ecf4;
-  --text-muted: #8891a8;
-  --border-subtle: #232b42;
-  --input-bg: #070b14;
-  --btn-bg: #1e2942;
-  --on-accent: #0b1120;
-  --font-grotesk: 'Space Grotesk', system-ui, sans-serif;
-  --font-inter: 'Inter', system-ui, sans-serif;
-}
 
 *,
 *::before,
@@ -114,9 +92,8 @@ header {
 /*
  * Shell autenticado de admin (App.svelte): menú lateral en escritorio,
  * barra fija abajo en móvil -- reemplaza el header + `.bottom-nav` de
- * antes. Tokens propios (burdeos/oro), autocontenidos en `.side`, sin
- * tocar el resto de los tokens globales oscuros que usan Facturas/Equipo/
- * Configuración dentro de `.content`.
+ * antes. Superficie grafito fija (igual en tema claro y oscuro) con acento
+ * esmeralda; el contenido (`.content`) sí sigue el tema.
  */
 .app-shell {
   display: grid;
@@ -132,8 +109,8 @@ header {
   display: flex;
   flex-direction: column;
   padding: 1.5rem 0.9rem 1.1rem;
-  background: linear-gradient(180deg, #3a0e26 0%, #4a1230 60%, #5b1a3b 100%);
-  color: rgba(255, 255, 255, 0.76);
+  background: linear-gradient(180deg, var(--graphite) 0%, var(--graphite-2) 100%);
+  color: var(--on-graphite-2);
 }
 
 .side-brand {
@@ -156,12 +133,12 @@ header {
   font-family: var(--font-grotesk);
   font-size: 1.1rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-graphite);
   line-height: 1.15;
 }
 
 .side-brand small {
-  color: #d9b270;
+  color: var(--primary-on-graphite);
   font-size: 0.78rem;
 }
 
@@ -200,12 +177,12 @@ header {
 .side-link:hover {
   filter: none;
   background: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  color: var(--on-graphite);
 }
 
 .side-link[aria-current='page'] {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--on-graphite);
   font-weight: 500;
 }
 
@@ -217,7 +194,7 @@ header {
   bottom: 0.6rem;
   width: 4px;
   border-radius: 0 4px 4px 0;
-  background: #d9b270;
+  background: var(--primary-on-graphite);
 }
 
 .side-foot {
@@ -231,6 +208,16 @@ header {
 
 .mbrand {
   display: none;
+}
+
+.mbrand-theme svg.i {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .session-banner {
@@ -254,7 +241,7 @@ header {
     padding: 0.4rem 0.5rem;
     overflow-x: auto;
     overflow-y: visible;
-    box-shadow: 0 -8px 24px rgba(30, 0, 16, 0.25);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3);
     z-index: 100;
   }
 
@@ -308,6 +295,32 @@ header {
     height: 1.8rem;
     border-radius: 8px;
     object-fit: cover;
+  }
+
+  .mbrand-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mbrand-theme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border-radius: var(--r-pill);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+
+  /* El selector del lateral solo existe en escritorio; en móvil el tema se cambia desde la barra superior. */
+  .side-theme {
+    display: none;
   }
 
   /* Espacio reservado para que la barra fija de abajo no tape el contenido. */
@@ -427,28 +440,28 @@ td {
    (`.status-pendiente`/`.status-confirmada`/etc.) -- reutilizado por el
    badge y por el acento de color de las tarjetas de Agenda. */
 .badge-status.status-pendiente {
-  background: rgba(245, 185, 66, 0.2);
-  color: var(--accent-recommend);
+  background: var(--warn-soft);
+  color: var(--warn-ink);
 }
 
 .badge-status.status-confirmada {
-  background: rgba(59, 130, 246, 0.2);
-  color: #3b82f6;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
 }
 
 .badge-status.status-completada {
-  background: rgba(0, 217, 163, 0.2);
-  color: var(--accent-profit);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
 }
 
 .badge-status.status-cancelada {
-  background: rgba(136, 145, 168, 0.2);
-  color: var(--text-muted);
+  background: var(--surface-3);
+  color: var(--text-2);
 }
 
 .badge-status.status-no_show {
-  background: rgba(255, 90, 95, 0.2);
-  color: var(--accent-expense);
+  background: var(--danger-soft);
+  color: var(--danger-ink);
 }
 
 .val-large {
@@ -509,7 +522,7 @@ td {
 
 .settings-row:hover {
   filter: none;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-2);
 }
 
 .settings-icon {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { t } from '../../stores/locale';
-  import { signInOrSignUp, signInWithGoogle, type PendingInvite } from '../../actions/auth';
+  import { signInOrSignUp, signInWithGoogle, sendPasswordLink, type PendingInvite } from '../../actions/auth';
   import { showLoader, hideLoader } from '../../stores/loader';
   import { legalHref, hasAcceptedTerms, rememberTermsAccepted } from '../../utils/legal';
   import LegalFooter from '../legal/LegalFooter.svelte';
@@ -64,7 +64,7 @@
         statusMessage = { kind: 'error', text: $t('auth.error', { msg: result.error.message }) };
       }
       // status 'signed_in': no hace falta nada aquí -- quien escucha
-      // supabase.auth.onAuthStateChange (App.svelte) toma el control.
+      // neon.auth.onAuthStateChange (App.svelte) toma el control.
     } finally {
       submitting = false;
       hideLoader();
@@ -80,6 +80,18 @@
     const { error } = await signInWithGoogle(window.location.origin + window.location.pathname);
     if (error) statusMessage = { kind: 'error', text: $t('auth.oauth_error', { msg: error.message }) };
   }
+
+  async function handleForgot() {
+    statusMessage = null;
+    if (!email.trim()) {
+      statusMessage = { kind: 'error', text: $t('auth.forgot_need_email') };
+      return;
+    }
+    const { error } = await sendPasswordLink(email.trim(), window.location.origin + window.location.pathname);
+    statusMessage = error
+      ? { kind: 'error', text: $t('auth.forgot_error', { msg: error.message }) }
+      : { kind: 'success', text: $t('auth.forgot_sent') };
+  }
 </script>
 
 <div class="auth-page">
@@ -89,7 +101,7 @@
         <i class="cap c1"></i><i class="cap c2"></i><i class="cap c3"></i><i class="cap c4"></i>
         <i class="cap c5"></i><i class="cap c6"></i><i class="cap c7"></i><i class="cap c8"></i>
       </div>
-      <p class="auth-brand-title"><span>Gestor</span><span>Empresarial</span></p>
+      <p class="auth-brand-title"><span>AINova</span><span>Management</span></p>
       <p class="auth-tagline">{$t('auth.subtitle')}</p>
     </section>
 
@@ -160,6 +172,7 @@
 
         <button type="submit" class="btn-auth-primary" disabled={submitting}>{$t('auth.submit')}</button>
         <button type="button" class="btn-auth-google" onclick={handleGoogle}>{$t('auth.google')}</button>
+        <button type="button" class="btn-auth-link" onclick={handleForgot}>{$t('auth.forgot')}</button>
       </form>
     </section>
   </main>
@@ -173,15 +186,15 @@
      del fondo/padding globales de app.css, ya que en este estado no hay
      header ni nav de la app (ver App.svelte). */
   .auth-page {
-    --burdeos: #3b0f27;
-    --ciruela: #6e1f45;
-    --rosa: #e98f8f;
-    --melocoton: #f6b79a;
-    --oro: #d9b270;
-    --tinta: #3a1a2a;
-    --suave: #8b6577;
-    --campo: #f7eef1;
-    --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --burdeos: var(--graphite);
+    --ciruela: var(--primary);
+    --rosa: var(--accent);
+    --melocoton: var(--primary-on-graphite);
+    --oro: var(--primary-on-graphite);
+    --tinta: var(--text);
+    --suave: var(--text-2);
+    --campo: var(--surface-2);
+    --serif: var(--font-display);
 
     position: fixed;
     inset: 0;
@@ -194,7 +207,7 @@
        contenido no entra en pantallas bajas. */
     justify-content: flex-start;
     padding: 32px 20px;
-    background: linear-gradient(135deg, #2e0a1e 0%, #5b1a3b 55%, #8a2f55 100%);
+    background: linear-gradient(135deg, #0f1311 0%, #14352b 55%, #065f46 100%);
     font-family: var(--font-inter);
     color: var(--tinta);
   }
@@ -209,10 +222,10 @@
     min-height: 580px;
     display: grid;
     grid-template-columns: 1.1fr 1fr;
-    background: #fff;
+    background: var(--surface);
     border-radius: 6px;
     overflow: hidden;
-    box-shadow: 0 40px 90px rgba(20, 0, 12, 0.45);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
   }
 
   .auth-brand {
@@ -224,7 +237,7 @@
     flex-direction: column;
     justify-content: center;
     color: #fff;
-    background: linear-gradient(140deg, #4a1230 0%, #8e2c55 48%, #f08e86 100%);
+    background: linear-gradient(140deg, #0f1311 0%, #0b4a38 48%, #10a37a 120%);
   }
 
   .auth-brand::before {
@@ -236,7 +249,7 @@
     border-radius: 50%;
     top: 4%;
     right: 2%;
-    background: radial-gradient(circle at 50% 50%, rgba(246, 183, 154, 0.55), rgba(246, 183, 154, 0) 68%);
+    background: radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.55), rgba(52, 211, 153, 0) 68%);
   }
 
   .auth-brand-title {
@@ -273,14 +286,14 @@
     transform: translate(-50%, -50%) rotate(-55deg);
   }
 
-  .c1 { width: 92px; height: 300px; left: 14%; top: 90%; background: linear-gradient(180deg, #f6b79a, #e4737f); }
-  .c2 { width: 70px; height: 230px; left: 34%; top: 98%; background: linear-gradient(180deg, #d9b270, #f19a87); }
-  .c3 { width: 112px; height: 330px; left: 58%; top: 96%; background: linear-gradient(180deg, #f9c4a2, #e9787e); }
-  .c4 { width: 54px; height: 200px; left: 82%; top: 86%; background: linear-gradient(180deg, #ffd9b8, #f09a8a); opacity: 0.92; }
-  .c5 { width: 84px; height: 260px; left: 96%; top: 104%; background: linear-gradient(180deg, #f2a691, #d8697f); opacity: 0.9; }
-  .c6 { width: 11px; height: 120px; left: 11%; top: 74%; background: rgba(217, 178, 112, 0.95); }
+  .c1 { width: 92px; height: 300px; left: 14%; top: 90%; background: linear-gradient(180deg, #6ee7b7, #059669); }
+  .c2 { width: 70px; height: 230px; left: 34%; top: 98%; background: linear-gradient(180deg, #5ed3dc, #0e7c86); }
+  .c3 { width: 112px; height: 330px; left: 58%; top: 96%; background: linear-gradient(180deg, #34d399, #047857); }
+  .c4 { width: 54px; height: 200px; left: 82%; top: 86%; background: linear-gradient(180deg, #ffa886, #e8602c); opacity: 0.92; }
+  .c5 { width: 84px; height: 260px; left: 96%; top: 104%; background: linear-gradient(180deg, #6ee7b7, #0e9aa7); opacity: 0.9; }
+  .c6 { width: 11px; height: 120px; left: 11%; top: 74%; background: rgba(52, 211, 153, 0.95); }
   .c7 { width: 10px; height: 96px; left: 47%; top: 80%; background: rgba(255, 255, 255, 0.4); }
-  .c8 { width: 10px; height: 84px; left: 70%; top: 72%; background: rgba(217, 178, 112, 0.85); }
+  .c8 { width: 10px; height: 84px; left: 70%; top: 72%; background: rgba(52, 211, 153, 0.85); }
 
   .auth-access {
     display: flex;
@@ -299,6 +312,7 @@
     width: 46px;
     height: 46px;
     margin: 0 auto 18px;
+    border-radius: 12px;
   }
 
   .auth-access h1 {
@@ -351,17 +365,17 @@
   }
 
   .field input::placeholder {
-    color: #a98a99;
+    color: var(--text-3);
   }
 
   .field input:focus {
     outline: none;
     border-color: var(--rosa);
-    background: #fff;
+    background: var(--surface);
   }
 
   .field input:focus-visible {
-    box-shadow: 0 0 0 4px rgba(233, 143, 143, 0.25);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
   }
 
   .terms {
@@ -403,7 +417,7 @@
     margin: 10px 0 4px;
     text-align: center;
     font-size: 0.84rem;
-    color: #b23a54;
+    color: var(--danger);
   }
 
   .btn-auth-primary,
@@ -423,20 +437,20 @@
 
   .btn-auth-primary {
     border: 0;
-    color: #fff;
-    background: linear-gradient(90deg, var(--ciruela), #c2506b 60%, var(--rosa));
-    box-shadow: 0 10px 22px rgba(110, 31, 69, 0.28);
+    color: var(--primary-fg);
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    box-shadow: 0 10px 22px rgba(4, 120, 87, 0.28);
   }
 
   .btn-auth-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 14px 26px rgba(110, 31, 69, 0.32);
+    box-shadow: 0 14px 26px rgba(4, 120, 87, 0.32);
   }
 
   .btn-auth-google {
     margin-top: 10px;
-    border: 1.5px solid #d8bfcb;
-    background: #fff;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
     color: var(--ciruela);
   }
 
@@ -446,7 +460,7 @@
 
   .btn-auth-primary:focus-visible,
   .btn-auth-google:focus-visible {
-    outline: 3px solid rgba(233, 143, 143, 0.6);
+    outline: 3px solid rgba(52, 211, 153, 0.6);
     outline-offset: 3px;
   }
 
@@ -474,5 +488,17 @@
     .field input {
       transition: none;
     }
+  }
+  .btn-auth-link {
+    align-self: center;
+    margin-top: 10px;
+    padding: 6px 8px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--suave);
+    text-decoration: underline;
+    cursor: pointer;
   }
 </style>

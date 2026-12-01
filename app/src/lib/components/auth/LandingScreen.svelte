@@ -16,12 +16,12 @@
   // cambio de plan de una cuenta ya existente; misma vía en los dos casos,
   // porque el plan se coordina con el equipo, no hay cobro automatizado.
   const plansWhatsappHref = `https://wa.me/18299788249?text=${encodeURIComponent(
-    'Hola, quiero información sobre los planes de Gestor Empresarial.'
+    'Hola, quiero información sobre los planes de AINova Management.'
   )}`;
 
   // Solo Mensual tiene prueba gratis; Semestral y Anual se contratan por WhatsApp.
   function hireHref(plan: string): string {
-    return teamWhatsappHref(`Hola, quiero contratar el plan ${plan} de Gestor Empresarial.`);
+    return teamWhatsappHref(`Hola, quiero contratar el plan ${plan} de AINova Management.`);
   }
 </script>
 
@@ -33,7 +33,7 @@
     </div>
     <div class="wrap">
       <nav aria-label="Principal">
-        <span class="logo"><img src="{import.meta.env.BASE_URL}logo-256.png" alt="" />Gestor Empresarial</span>
+        <span class="logo"><img src="{import.meta.env.BASE_URL}logo-256.png" alt="" />AINova Management</span>
         <div class="nav-links">
           <a href="#funciones">Funciones</a>
           <a href="#demo">Demo</a>
@@ -87,7 +87,7 @@
           </div>
           <div class="app" aria-hidden="true">
             <aside class="side">
-              <div class="brand"><img src="{import.meta.env.BASE_URL}logo-256.png" alt="" />Gestor</div>
+              <div class="brand"><img src="{import.meta.env.BASE_URL}logo-256.png" alt="" />AINova</div>
               <span class="side-link on">📊 Inicio</span>
               <span class="side-link">📅 Agenda</span>
               <span class="side-link">👥 Clientes</span>
@@ -199,7 +199,7 @@
 
   <footer>
     <div class="wrap">
-      Gestor Empresarial · <button type="button" class="link-inline" onclick={() => onEnter()}>Acceder a mi cuenta</button>
+      AINova Management · <button type="button" class="link-inline" onclick={() => onEnter()}>Acceder a mi cuenta</button>
       <div class="landing-legal"><LegalFooter /></div>
     </div>
   </footer>
@@ -211,24 +211,24 @@
      no heredar el fondo oscuro ni el padding-bottom reservado a la barra
      de navegación de la app (ninguno de los dos existe en este estado). */
   .landing-page {
-    --noche: #2e0a1e;
-    --burdeos: #4a1230;
-    --ciruela: #6e1f45;
-    --rosa: #e98f8f;
-    --melocoton: #f6b79a;
-    --oro: #d9b270;
-    --tinta: #3a1a2a;
-    --suave: #7d5a6c;
-    --campo: #f7eef1;
-    --linea: #ebdce3;
-    --papel: #ffffff;
-    --fondo: #fcf8f9;
-    --ok: #2f7a5b;
-    --ok-bg: #e4f3ec;
-    --pend: #a9651c;
-    --pend-bg: #fbebd3;
-    --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    --jost: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    --noche: var(--graphite-2);
+    --burdeos: var(--graphite);
+    --ciruela: var(--primary);
+    --rosa: var(--accent);
+    --melocoton: var(--primary-on-graphite);
+    --oro: var(--primary-on-graphite);
+    --tinta: var(--text);
+    --suave: var(--text-2);
+    --campo: var(--surface-2);
+    --linea: var(--border);
+    --papel: var(--surface);
+    --fondo: var(--bg);
+    --ok: var(--primary-ink);
+    --ok-bg: var(--primary-soft);
+    --pend: var(--warn-ink);
+    --pend-bg: var(--warn-soft);
+    --serif: var(--font-display);
+    --jost: var(--font);
 
     position: fixed;
     inset: 0;
@@ -255,7 +255,7 @@
     isolation: isolate;
     overflow: hidden;
     color: #fff;
-    background: linear-gradient(140deg, #3a0e26 0%, #7a2549 52%, #e9827f 115%);
+    background: linear-gradient(140deg, #0f1311 0%, #0b4a38 52%, #10a37a 125%);
     padding-bottom: 150px;
   }
 
@@ -268,7 +268,7 @@
     border-radius: 50%;
     top: -120px;
     right: -60px;
-    background: radial-gradient(circle, rgba(246, 183, 154, 0.45), rgba(246, 183, 154, 0) 68%);
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.45), rgba(52, 211, 153, 0) 68%);
   }
 
   nav {
@@ -291,6 +291,7 @@
     display: block;
     width: 38px;
     height: 38px;
+    border-radius: 10px;
   }
 
   .nav-links {
@@ -375,10 +376,10 @@
   }
 
   .btn-primary {
-    background: #fff;
-    color: var(--ciruela);
+    background: var(--primary-on-graphite);
+    color: var(--primary-fg-on-graphite);
     border: 0;
-    box-shadow: 0 12px 26px rgba(30, 0, 16, 0.3);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
   }
 
   .btn-ghost {
@@ -404,13 +405,13 @@
     transform: translate(-50%, -50%) rotate(-55deg);
   }
 
-  .c1 { width: 92px; height: 300px; left: 62%; top: 96%; background: linear-gradient(180deg, #f6b79a, #e4737f); }
-  .c2 { width: 70px; height: 230px; left: 74%; top: 104%; background: linear-gradient(180deg, #d9b270, #f19a87); }
-  .c3 { width: 112px; height: 340px; left: 86%; top: 88%; background: linear-gradient(180deg, #f9c4a2, #e9787e); }
-  .c4 { width: 54px; height: 200px; left: 97%; top: 98%; background: linear-gradient(180deg, #ffd9b8, #f09a8a); opacity: 0.92; }
-  .c5 { width: 11px; height: 120px; left: 66%; top: 70%; background: rgba(217, 178, 112, 0.95); }
+  .c1 { width: 92px; height: 300px; left: 62%; top: 96%; background: linear-gradient(180deg, #6ee7b7, #059669); }
+  .c2 { width: 70px; height: 230px; left: 74%; top: 104%; background: linear-gradient(180deg, #5ed3dc, #0e7c86); }
+  .c3 { width: 112px; height: 340px; left: 86%; top: 88%; background: linear-gradient(180deg, #34d399, #047857); }
+  .c4 { width: 54px; height: 200px; left: 97%; top: 98%; background: linear-gradient(180deg, #ffa886, #e8602c); opacity: 0.92; }
+  .c5 { width: 11px; height: 120px; left: 66%; top: 70%; background: rgba(52, 211, 153, 0.95); }
   .c6 { width: 10px; height: 96px; left: 84%; top: 60%; background: rgba(255, 255, 255, 0.4); }
-  .c7 { width: 10px; height: 84px; left: 93%; top: 74%; background: rgba(217, 178, 112, 0.85); }
+  .c7 { width: 10px; height: 84px; left: 93%; top: 74%; background: rgba(52, 211, 153, 0.85); }
 
   /* ---------- Funciones ---------- */
   .features {
@@ -493,7 +494,7 @@
     background: var(--papel);
     border-radius: 14px;
     border: 1px solid var(--linea);
-    box-shadow: 0 40px 80px rgba(74, 18, 48, 0.18);
+    box-shadow: 0 40px 80px rgba(4, 120, 87, 0.18);
     overflow: hidden;
   }
 
@@ -502,7 +503,7 @@
     align-items: center;
     gap: 14px;
     padding: 12px 18px;
-    background: #f3e8ed;
+    background: var(--surface-2);
     border-bottom: 1px solid var(--linea);
   }
 
@@ -515,7 +516,7 @@
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: #dcc6d1;
+    background: var(--border-strong);
   }
 
   .badge-demo {
@@ -555,6 +556,7 @@
     display: block;
     width: 28px;
     height: 28px;
+    border-radius: 7px;
   }
 
   .side-link {
@@ -593,7 +595,7 @@
   }
 
   .stat {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--linea);
     border-radius: 12px;
     padding: 16px 18px;
@@ -626,7 +628,7 @@
   }
 
   .panel {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--linea);
     border-radius: 12px;
     padding: 18px 20px;
@@ -711,7 +713,7 @@
   }
 
   .bars .hoy i {
-    background: linear-gradient(180deg, var(--oro), #c0893a);
+    background: linear-gradient(180deg, var(--oro), var(--warn));
   }
 
   .demo-note {
@@ -763,7 +765,7 @@
 
   .plan-card.featured {
     border-color: var(--ciruela);
-    box-shadow: 0 30px 60px rgba(74, 18, 48, 0.16);
+    box-shadow: 0 30px 60px rgba(4, 120, 87, 0.16);
     transform: translateY(-8px);
   }
 
@@ -775,12 +777,12 @@
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 600;
-    color: #fff;
-    background: linear-gradient(90deg, var(--burdeos), var(--ciruela));
+    color: var(--primary-fg);
+    background: linear-gradient(90deg, var(--primary), var(--accent));
   }
 
   .plan-badge-gold {
-    background: linear-gradient(90deg, #c0893a, var(--oro));
+    background: linear-gradient(90deg, var(--warn), var(--oro));
     color: var(--tinta);
   }
 
@@ -874,8 +876,8 @@
 
   .btn-plan-primary {
     border: 0;
-    color: #fff;
-    background: linear-gradient(90deg, var(--burdeos), var(--ciruela));
+    color: var(--primary-fg);
+    background: linear-gradient(90deg, var(--primary), var(--accent));
   }
 
   .btn-plan-primary:hover {
@@ -899,7 +901,7 @@
     text-align: center;
     color: #fff;
     padding: 84px 0;
-    background: linear-gradient(140deg, #3a0e26 0%, #7a2549 60%, #c9596d 130%);
+    background: linear-gradient(140deg, var(--graphite-2) 0%, var(--primary-hover) 60%, #10a37a 130%);
   }
 
   .closing h2 {

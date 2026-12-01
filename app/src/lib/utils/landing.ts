@@ -1,4 +1,4 @@
-import type { AuthChangeEvent } from '@supabase/supabase-js';
+import type { AuthChangeEvent } from '../types/neon';
 
 const SWITCH_ACCOUNT_KEY = 'gestorSwitchAccount';
 

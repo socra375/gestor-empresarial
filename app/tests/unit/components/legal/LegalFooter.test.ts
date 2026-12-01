@@ -16,7 +16,7 @@ describe('LegalFooter', () => {
   it('muestra el aviso de desarrollo con IA y los datos de la marca', () => {
     const { container } = render(LegalFooter);
     expect(container.textContent).toContain('Desarrollado con asistencia de inteligencia artificial.');
-    expect(container.textContent).toContain('Gestor Empresarial · República Dominicana');
+    expect(container.textContent).toContain('AINova Management · República Dominicana');
   });
 
   it('en modo compacto mantiene el aviso de IA pero no el copyright', () => {

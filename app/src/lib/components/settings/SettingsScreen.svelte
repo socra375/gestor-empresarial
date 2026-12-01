@@ -27,16 +27,16 @@
     | 'activity';
 
   const TABS: { key: TabKey; labelKey: TranslationKey; icon: string; color: string }[] = [
-    { key: 'account', labelKey: 'cfg.tab_account', icon: '👤', color: '#8e8e93' },
-    { key: 'plan', labelKey: 'cfg.tab_plan', icon: '💬', color: '#25d366' },
-    { key: 'business', labelKey: 'cfg.tab_business', icon: '🏢', color: '#64d2ff' },
-    { key: 'language', labelKey: 'cfg.tab_language', icon: '🌐', color: '#0a84ff' },
-    { key: 'appearance', labelKey: 'cfg.tab_appearance', icon: '🎨', color: '#ff9f0a' },
-    { key: 'tax', labelKey: 'cfg.tab_tax', icon: '💵', color: '#30d158' },
-    { key: 'payments', labelKey: 'cfg.tab_payments', icon: '💳', color: '#bf5af2' },
-    { key: 'customers', labelKey: 'cfg.tab_customers', icon: '👤', color: '#ff9f0a' },
-    { key: 'services', labelKey: 'cfg.tab_services', icon: '✂️', color: '#ff375f' },
-    { key: 'activity', labelKey: 'cfg.tab_activity', icon: '📋', color: '#8e8e93' },
+    { key: 'account', labelKey: 'cfg.tab_account', icon: '👤', color: '#6b756f' },
+    { key: 'plan', labelKey: 'cfg.tab_plan', icon: '💬', color: '#059669' },
+    { key: 'business', labelKey: 'cfg.tab_business', icon: '🏢', color: '#0e9aa7' },
+    { key: 'language', labelKey: 'cfg.tab_language', icon: '🌐', color: '#0e7c86' },
+    { key: 'appearance', labelKey: 'cfg.tab_appearance', icon: '🎨', color: '#b45309' },
+    { key: 'tax', labelKey: 'cfg.tab_tax', icon: '💵', color: '#047857' },
+    { key: 'payments', labelKey: 'cfg.tab_payments', icon: '💳', color: '#4d5751' },
+    { key: 'customers', labelKey: 'cfg.tab_customers', icon: '👤', color: '#b45309' },
+    { key: 'services', labelKey: 'cfg.tab_services', icon: '✂️', color: '#e8602c' },
+    { key: 'activity', labelKey: 'cfg.tab_activity', icon: '📋', color: '#6b756f' },
   ];
 
   interface Props {

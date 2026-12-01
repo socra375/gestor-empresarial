@@ -2,13 +2,12 @@
   import { onMount } from 'svelte';
   import { t } from '../../stores/locale';
   import { getAccountInfo } from '../../actions/account';
-  import { setForcedPassword, switchAccount } from '../../actions/auth';
+  import { sendForcedPasswordLink, switchAccount } from '../../actions/auth';
 
   let avatarUrl = $state('');
   let name = $state('');
   let email = $state('');
   let showPasswordForm = $state(false);
-  let newPassword = $state('');
   let statusMessage = $state<{ kind: 'error' | 'success'; text: string } | null>(null);
   let submitting = $state(false);
 
@@ -20,24 +19,16 @@
     });
   });
 
-  async function handleSavePassword(event: SubmitEvent) {
+  // Neon Auth no cambia la contraseña desde una sesión abierta: se envía un enlace al correo.
+  async function handleSendLink(event: SubmitEvent) {
     event.preventDefault();
     statusMessage = null;
-
-    if (newPassword.length < 6) {
-      statusMessage = { kind: 'error', text: $t('pwd.min_length') };
-      return;
-    }
-
     submitting = true;
     try {
-      const { error } = await setForcedPassword(newPassword);
-      if (error) {
-        statusMessage = { kind: 'error', text: $t('pwd.save_error', { msg: error.message }) };
-      } else {
-        statusMessage = { kind: 'success', text: $t('pwd.saved') };
-        newPassword = '';
-      }
+      const { error, email: sentTo } = await sendForcedPasswordLink(window.location.origin + window.location.pathname);
+      statusMessage = error
+        ? { kind: 'error', text: $t('pwd.save_error', { msg: error.message }) }
+        : { kind: 'success', text: $t('fp.sent', { email: sentTo }) };
     } finally {
       submitting = false;
     }
@@ -57,18 +48,15 @@
 <button type="button" onclick={() => (showPasswordForm = !showPasswordForm)}>{$t('header.password_btn')}</button>
 
 {#if showPasswordForm}
-  <form onsubmit={handleSavePassword}>
+  <form onsubmit={handleSendLink}>
     <h2>{$t('pwd.title')}</h2>
     <p>{$t('pwd.body')}</p>
-
-    <label for="input-new-password">{$t('pwd.label')}</label>
-    <input id="input-new-password" type="password" bind:value={newPassword} />
 
     {#if statusMessage}
       <p role={statusMessage.kind === 'error' ? 'alert' : 'status'}>{statusMessage.text}</p>
     {/if}
 
-    <button type="submit" disabled={submitting}>{$t('pwd.save')}</button>
+    <button type="submit" disabled={submitting}>{$t('fp.submit')}</button>
   </form>
 {/if}
 

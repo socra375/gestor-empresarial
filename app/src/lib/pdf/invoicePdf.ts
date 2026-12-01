@@ -32,7 +32,7 @@ export interface LoadedImage {
   format: 'PNG' | 'WEBP' | 'JPEG';
 }
 
-/** Descarga una imagen (p. ej. el logo en Supabase Storage) como data URL para incrustarla en el PDF. */
+/** Descarga una imagen (p. ej. el logo en almacenamiento) como data URL para incrustarla en el PDF. */
 export async function loadImageAsDataURL(url: string): Promise<LoadedImage | null> {
   try {
     const res = await fetch(url);

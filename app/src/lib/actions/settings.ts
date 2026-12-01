@@ -1,4 +1,5 @@
-import { updateBusiness, uploadBusinessLogo, getBusinessLogoPublicUrl } from '../api/businesses';
+import { updateBusiness } from '../api/businesses';
+import { imageFileToDataUrl } from '../utils/image';
 import { logActivity } from '../api/activityLog';
 import { currentBusiness } from '../stores/session';
 import { locale } from '../stores/locale';
@@ -36,11 +37,9 @@ export async function updateBusinessInfo(
   let logoUploadError: string | null = null;
 
   if (input.logoFile) {
-    const ext = input.logoFile.name.split('.').pop();
-    const path = `${input.businessId}/logo.${ext}`;
     try {
-      await uploadBusinessLogo(path, input.logoFile);
-      logoUrl = getBusinessLogoPublicUrl(path);
+      // Sin almacenamiento de archivos: el logo se reduce y se guarda dentro del negocio.
+      logoUrl = await imageFileToDataUrl(input.logoFile, { maxSide: 320, type: 'image/png' });
     } catch (err) {
       logoUploadError = err instanceof Error ? err.message : String(err);
     }
@@ -77,8 +76,8 @@ export interface UpdateBusinessAppearanceInput {
 
 /**
  * A diferencia del logo, si el fondo falla al subir, el legado aborta sin
- * guardar nada más -- por eso acá se deja que `uploadBusinessLogo` (el
- * mismo bucket `business-logos`) propague su error en vez de atraparlo.
+ * guardar nada más -- por eso acá se deja que `imageFileToDataUrl` propague
+ * su error en vez de atraparlo.
  */
 export async function updateBusinessAppearance(
   input: UpdateBusinessAppearanceInput,
@@ -87,10 +86,7 @@ export async function updateBusinessAppearance(
   let backgroundUrl = input.currentBackgroundUrl;
 
   if (input.backgroundFile) {
-    const ext = input.backgroundFile.name.split('.').pop();
-    const path = `${input.businessId}/background.${ext}`;
-    await uploadBusinessLogo(path, input.backgroundFile);
-    backgroundUrl = `${getBusinessLogoPublicUrl(path)}?t=${Date.now()}`;
+    backgroundUrl = await imageFileToDataUrl(input.backgroundFile, { maxSide: 1280, type: 'image/jpeg', quality: 0.8 });
   }
 
   const patch: TablesUpdate<'businesses'> = { background_url: backgroundUrl, updated_at: new Date().toISOString() };

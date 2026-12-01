@@ -1,9 +1,9 @@
-import { supabase } from './client';
+import { neon } from './client';
 import { unwrap } from './errors';
 import type { Tables, TablesInsert } from '../types/database.types';
 
 export async function listInvoices(businessId: string): Promise<Tables<'invoices'>[]> {
-  const result = await supabase
+  const result = await neon
     .from('invoices')
     .select('*')
     .eq('business_id', businessId)
@@ -12,6 +12,6 @@ export async function listInvoices(businessId: string): Promise<Tables<'invoices
 }
 
 export async function createInvoice(payload: TablesInsert<'invoices'>): Promise<Tables<'invoices'>> {
-  const result = await supabase.from('invoices').insert([payload]).select().single();
+  const result = await neon.from('invoices').insert([payload]).select().single();
   return unwrap(result);
 }

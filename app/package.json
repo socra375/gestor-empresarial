@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Reescritura en Vite + TypeScript + Svelte de Gestión Salón. Vive aparte del index.html legado de la raíz, que sigue sirviendo producción sin cambios hasta la Fase 7 del plan de modernización.",
+  "description": "Reescritura en Vite + TypeScript + Svelte de AINova Management. Vive aparte del index.html legado de la raíz, que sigue sirviendo producción sin cambios hasta la Fase 7 del plan de modernización.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -28,11 +28,9 @@
     "vitest": "^4.1.0"
   },
   "dependencies": {
-    "@fontsource/cormorant-garamond": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/jost": "^5.3.0",
-    "@fontsource/space-grotesk": "^5.3.0",
-    "@supabase/supabase-js": "^2.45.0",
+    "@fontsource/figtree": "^5.3.0",
+    "@fontsource/gabarito": "^5.3.0",
+    "@neon/neon-js": "^0.10.2",
     "jspdf": "^4.2.1"
   }
 }

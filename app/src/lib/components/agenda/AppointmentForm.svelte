@@ -203,17 +203,17 @@
      resto de la app. Los tokens se repiten igual en AgendaScreen.svelte
      porque cada componente Svelte tiene su propio <style> aislado. */
   .appt-form {
-    --at-bg: #1c1c1e;
-    --at-border: #35353a;
-    --at-glow: #35c3f0;
-    --at-gold: #d8b878;
-    --at-input-bg: #17171a;
-    --at-text: #f0ece4;
-    --at-muted: #9b9994;
-    --at-teal-1: #1f7a86;
-    --at-teal-2: #0f3d44;
+    --at-bg: var(--surface);
+    --at-border: var(--border);
+    --at-glow: var(--accent);
+    --at-gold: var(--primary-ink);
+    --at-input-bg: var(--input-bg);
+    --at-text: var(--text);
+    --at-muted: var(--text-3);
+    --at-teal-1: var(--accent);
+    --at-teal-2: var(--accent-ink);
 
-    background: linear-gradient(160deg, var(--at-bg), #151517);
+    background: linear-gradient(160deg, var(--at-bg), var(--surface-2));
     border-radius: 16px;
     border: 1px solid var(--at-border);
     overflow: hidden;
@@ -221,7 +221,7 @@
   }
 
   .appt-form-banner {
-    background: linear-gradient(90deg, #2a2a2e, #1c1c1e);
+    background: linear-gradient(90deg, var(--surface-3), var(--surface));
     border-bottom: 1px solid var(--at-border);
     padding: 1rem;
     text-align: center;
@@ -245,7 +245,7 @@
     padding: 1.25rem;
     border: 1px solid var(--at-glow);
     border-radius: 14px;
-    box-shadow: 0 0 18px rgba(53, 195, 240, 0.18);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 
   @media (min-width: 720px) {
@@ -305,7 +305,7 @@
     border: 1px solid var(--at-border);
     border-radius: 12px;
     padding: 0.75rem 1rem;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface-2);
     margin: 0;
   }
 
@@ -337,7 +337,7 @@
   }
 
   .service-row:has(input:checked) {
-    background: rgba(53, 195, 240, 0.1);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
 
   .service-row:focus-within {
@@ -383,9 +383,9 @@
     padding: 0.65rem 1.9rem;
     background: linear-gradient(180deg, var(--at-teal-1), var(--at-teal-2));
     border: 1px solid var(--at-glow);
-    color: #eafcff;
+    color: var(--primary-fg);
     font-weight: 700;
-    box-shadow: 0 0 12px rgba(53, 195, 240, 0.35);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
   }
 
   .btn-outline-glow {
@@ -393,7 +393,7 @@
     padding: 0.65rem 1.9rem;
     background: transparent;
     border: 1px solid var(--at-teal-1);
-    color: #7fd6e0;
+    color: var(--accent-ink);
     font-weight: 600;
   }
 </style>

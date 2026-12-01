@@ -5,7 +5,7 @@ import { ALL_MODULES, LOCKED_STATUSES, type BusinessAccess, type ModuleKey } fro
 /**
  * Regla de la Fase 5 (ver plan): un store representa estado compartido, no
  * lógica de negocio. Cada uno de estos es un `writable`/`derived` puro —
- * nada aquí valida, llama a Supabase, ni decide qué pasa después. Esa
+ * nada aquí valida, llama a Neon, ni decide qué pasa después. Esa
  * orquestación vive en app/src/lib/actions/, que *usa* estos stores.
  */
 

@@ -1,9 +1,9 @@
-import { supabase } from './client';
+import { neon } from './client';
 import { unwrap, unwrapNullable } from './errors';
 import type { Tables, TablesInsert } from '../types/database.types';
 
 export async function listSpecialistServices(businessId: string): Promise<Tables<'specialist_services'>[]> {
-  const result = await supabase.from('specialist_services').select('*').eq('business_id', businessId);
+  const result = await neon.from('specialist_services').select('*').eq('business_id', businessId);
   return unwrap(result);
 }
 
@@ -14,7 +14,7 @@ export async function listSpecialistServices(businessId: string): Promise<Tables
  * vive en un módulo de acciones (Fase 5), no aquí.
  */
 export async function deleteSpecialistServicesForService(businessId: string, serviceId: string): Promise<void> {
-  const result = await supabase
+  const result = await neon
     .from('specialist_services')
     .delete()
     .eq('service_id', serviceId)
@@ -24,6 +24,6 @@ export async function deleteSpecialistServicesForService(businessId: string, ser
 
 export async function createSpecialistServices(rows: TablesInsert<'specialist_services'>[]): Promise<void> {
   if (rows.length === 0) return;
-  const result = await supabase.from('specialist_services').insert(rows);
+  const result = await neon.from('specialist_services').insert(rows);
   unwrapNullable(result);
 }

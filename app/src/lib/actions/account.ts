@@ -1,4 +1,4 @@
-import { supabase } from '../api/client';
+import { neon } from '../api/client';
 
 export interface AccountInfo {
   avatarUrl: string;
@@ -8,7 +8,7 @@ export interface AccountInfo {
 
 /** Datos de perfil del usuario autenticado (Google/metadata de Auth), no de `businesses`. */
 export async function getAccountInfo(): Promise<AccountInfo> {
-  const { data } = await supabase.auth.getUser();
+  const { data } = await neon.auth.getUser();
   const user = data?.user;
   const meta = (user?.user_metadata as Record<string, string> | undefined) || {};
   return {

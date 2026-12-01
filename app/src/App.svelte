@@ -4,7 +4,7 @@
   import { fade } from 'svelte/transition';
   import { t, locale } from './lib/stores/locale';
   import { isLocale } from './lib/i18n';
-  import { supabase, isSupabaseConfigured } from './lib/api/client';
+  import { neon } from './lib/api/client';
   import {
     currentBusiness,
     currentUserRole,
@@ -16,8 +16,9 @@
     resetSession,
   } from './lib/stores/session';
   import { showLoader, hideLoader } from './lib/stores/loader';
-  import { readPendingInviteFromUrl, resolveSessionAfterLogin, signOut, type PendingInvite } from './lib/actions/auth';
+  import { readPendingInviteFromUrl, resolveSessionAfterLogin, signOut, IDENTITY_ERROR, type PendingInvite } from './lib/actions/auth';
   import Loader from './lib/components/shared/Loader.svelte';
+  import ThemeToggle from './lib/components/shared/ThemeToggle.svelte';
   import LegalScreen from './lib/components/legal/LegalScreen.svelte';
   import LegalFooter from './lib/components/legal/LegalFooter.svelte';
   import StorageNotice from './lib/components/legal/StorageNotice.svelte';
@@ -26,6 +27,7 @@
   import AuthScreen from './lib/components/auth/AuthScreen.svelte';
   import OnboardingScreen from './lib/components/auth/OnboardingScreen.svelte';
   import ForcedPasswordModal from './lib/components/auth/ForcedPasswordModal.svelte';
+  import ResetPasswordScreen from './lib/components/auth/ResetPasswordScreen.svelte';
   import BlockedScreen from './lib/components/auth/BlockedScreen.svelte';
   import { isPaidPlan, setPendingTrial } from './lib/utils/pendingTrial';
   import { showsLandingAfter } from './lib/utils/landing';
@@ -96,6 +98,9 @@
   let resolving = $state(false);
   let pendingInvite = $state<PendingInvite | null>(null);
   let inviteError = $state<string | null>(null);
+  let sessionError = $state(false);
+  // Llegada desde el enlace del correo para crear la contraseña: ?reset=1&token=… (sin token: venció).
+  let resetState = $state<{ token: string | null } | null>(null);
   let showForcedPassword = $state(false);
   let showSessionBanner = $state(false);
   // Landing solo para quien nunca entró a esta app en este navegador --
@@ -165,12 +170,10 @@
 
   onMount(() => {
     window.addEventListener('hashchange', handleHashChange);
-    if (!isSupabaseConfigured) {
-      finishBoot();
-      return () => window.removeEventListener('hashchange', handleHashChange);
-    }
-
     const startUrl = new URL(window.location.href);
+    if (startUrl.searchParams.get('reset') === '1') {
+      resetState = { token: startUrl.searchParams.get('token') };
+    }
     pendingInvite = readPendingInviteFromUrl(startUrl);
     // El plan de "Probar gratis" viaja en el link de confirmación del correo
     // por si se confirma en otro dispositivo.
@@ -189,7 +192,7 @@
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = neon.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
         // onAuthStateChange dispara de nuevo en cada refresh de token; ya
         // resuelta una vez la sesión, los siguientes eventos son no-ops.
@@ -209,6 +212,11 @@
             }
             inviteError = err;
             if (business?.language && isLocale(business.language)) locale.set(business.language);
+          })
+          .catch((err: unknown) => {
+            // La base no reconoce la sesión recién iniciada: se avisa en vez de mostrar un negocio vacío.
+            if (err instanceof Error && err.message === IDENTITY_ERROR) sessionError = true;
+            else console.error(err);
           })
           .finally(() => {
             resolving = false;
@@ -249,20 +257,23 @@
   <!-- El overlay de Loader ya cubre este estado. -->
 {:else if legalDoc}
   <LegalScreen doc={legalDoc} />
-{:else if !isSupabaseConfigured}
-  <main>
-    <h1>Gestión Salón</h1>
-    <p>
-      Faltan <code>VITE_SUPABASE_URL</code> / <code>VITE_SUPABASE_ANON_KEY</code> — copia
-      <code>.env.example</code> a <code>.env</code> y complétalas.
-    </p>
-  </main>
+{:else if resetState}
+  <ResetPasswordScreen
+    token={resetState.token}
+    onDone={() => {
+      resetState = null;
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }}
+  />
 {:else if !$isAuthenticated}
   {#if showLanding}
     <LandingScreen onEnter={dismissLanding} />
   {:else}
     {#if inviteError}
       <p role="alert">{$t('auth.invite_invalid', { msg: inviteError })}</p>
+    {/if}
+    {#if sessionError}
+      <p role="alert">{$t('auth.session_error')}</p>
     {/if}
     <AuthScreen {pendingInvite} />
   {/if}
@@ -277,12 +288,10 @@
   <div class="app-shell">
     <aside class="side">
       <div class="side-brand">
-        {#if $currentBusiness?.logo_url}
-          <img src={$currentBusiness.logo_url} alt="" class="side-logo" />
-        {/if}
+        <img src={$currentBusiness?.logo_url ?? `${import.meta.env.BASE_URL}logo-256.png`} alt="" class="side-logo" />
         <div>
-          <b>{$currentBusiness?.name ?? 'Gestión Salón'}</b>
-          <small>Gestor Empresarial</small>
+          <b>{$currentBusiness?.name ?? 'AINova Management'}</b>
+          <small>AINova Management</small>
         </div>
       </div>
       <nav aria-label={$t('nav.dashboard')}>
@@ -314,6 +323,7 @@
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
           {$t('cfg.back')}
         </button>
+        <ThemeToggle class="side-link side-theme" label />
         <button type="button" class="side-link" onclick={() => signOut()}>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h4.5a1 1 0 011 1v13a1 1 0 01-1 1H14" /><path d="M10 8l-4 4 4 4M6 12h9" /></svg>
           {$t('header.logout')}
@@ -323,10 +333,9 @@
 
     <div class="content">
       <div class="mbrand">
-        {#if $currentBusiness?.logo_url}
-          <img src={$currentBusiness.logo_url} alt="" class="mbrand-logo" />
-        {/if}
-        {$currentBusiness?.name ?? 'Gestión Salón'}
+        <img src={$currentBusiness?.logo_url ?? `${import.meta.env.BASE_URL}logo-256.png`} alt="" class="mbrand-logo" />
+        <span class="mbrand-name">{$currentBusiness?.name ?? 'AINova Management'}</span>
+        <ThemeToggle class="mbrand-theme" />
       </div>
 
       {#if showSessionBanner}
@@ -349,7 +358,7 @@
           <EmployeesScreen />
         {/if}
       </main>
-      <div class="app-legal"><LegalFooter variant="dark" compact /></div>
+      <div class="app-legal"><LegalFooter compact /></div>
     </div>
   </div>
 {:else}
@@ -359,7 +368,7 @@
         {#if $currentBusiness?.logo_url}
           <img src={$currentBusiness.logo_url} alt="" class="header-logo" />
         {/if}
-        <h1>{$currentBusiness?.name ?? 'Gestión Salón'}</h1>
+        <h1>{$currentBusiness?.name ?? 'AINova Management'}</h1>
       </div>
       <div class="header-actions">
         <button type="button" class="header-action" onclick={() => signOut()}>{$t('header.logout')}</button>
@@ -375,5 +384,5 @@
   <main>
     <DashboardScreen onNavigate={handleDashboardNavigate} />
   </main>
-  <div class="app-legal"><LegalFooter variant="dark" compact /></div>
+  <div class="app-legal"><LegalFooter compact /></div>
 {/if}

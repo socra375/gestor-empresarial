@@ -305,21 +305,21 @@
    * Equipo/Configuración, así que no las descoloca.
    */
   .dash-theme {
-    --dt-ciruela: #6e1f45;
-    --dt-burdeos: #4a1230;
-    --dt-rosa: #e98f8f;
-    --dt-oro: #d9b270;
-    --dt-tinta: #3a1a2a;
-    --dt-suave: #7d5a6c;
-    --dt-campo: #f7eef1;
-    --dt-linea: #ebdce3;
-    --dt-fondo: #fcf8f9;
-    --dt-ok: #2f7a5b;
-    --dt-ok-bg: #e4f3ec;
-    --dt-pend: #a9651c;
-    --dt-pend-bg: #fbebd3;
-    --dt-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    --dt-sans: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    --dt-ciruela: var(--primary);
+    --dt-burdeos: var(--graphite);
+    --dt-rosa: var(--accent);
+    --dt-oro: var(--primary-on-graphite);
+    --dt-tinta: var(--text);
+    --dt-suave: var(--text-2);
+    --dt-campo: var(--surface-2);
+    --dt-linea: var(--border);
+    --dt-fondo: var(--bg);
+    --dt-ok: var(--primary-ink);
+    --dt-ok-bg: var(--primary-soft);
+    --dt-pend: var(--warn-ink);
+    --dt-pend-bg: var(--warn-soft);
+    --dt-serif: var(--font-display);
+    --dt-sans: var(--font);
 
     /* RevenueChart.svelte colorea sus etiquetas con los tokens globales
        --text-primary/--text-muted, pensados para el fondo oscuro del resto
@@ -383,15 +383,15 @@
     padding: 0 1.5rem;
     border: 0;
     border-radius: 999px;
-    color: #fff;
+    color: var(--primary-fg);
     font-weight: 600;
     cursor: pointer;
-    background: linear-gradient(90deg, var(--dt-burdeos), #a33b5f);
-    box-shadow: 0 10px 22px rgba(110, 31, 69, 0.28);
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    box-shadow: 0 10px 22px rgba(4, 120, 87, 0.28);
   }
 
   .card-dash {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--dt-linea);
     border-radius: 16px;
     padding: 1.4rem 1.5rem;
@@ -428,7 +428,7 @@
     font-weight: 500;
     font-size: 0.9rem;
     cursor: pointer;
-    border-bottom: 1px solid rgba(110, 31, 69, 0.3);
+    border-bottom: 1px solid rgba(4, 120, 87, 0.3);
   }
 
   .link-dash:hover {
@@ -483,15 +483,15 @@
   }
 
   .step.done .dot {
-    background: linear-gradient(135deg, var(--dt-ciruela), var(--dt-rosa));
+    background: linear-gradient(135deg, var(--primary), var(--accent));
     border-color: transparent;
-    color: #fff;
+    color: var(--primary-fg);
   }
 
   .step.now .dot {
     border-color: var(--dt-rosa);
     color: var(--dt-ciruela);
-    box-shadow: 0 0 0 4px rgba(233, 143, 143, 0.2);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
   }
 
   .step h3 {
@@ -515,7 +515,7 @@
     height: 40px;
     padding: 0 1.1rem;
     border-radius: 999px;
-    background: #fff;
+    background: var(--surface);
     color: var(--dt-ciruela);
     border: 1.5px solid var(--dt-linea);
     font-weight: 600;
@@ -533,7 +533,7 @@
     gap: 0.4rem 2.1rem;
     margin-top: 1.1rem;
     padding: 1rem 1.5rem;
-    border: 1px dashed #d9c2cd;
+    border: 1px dashed var(--border-strong);
     border-radius: 16px;
     color: var(--dt-suave);
     font-size: 0.95rem;
@@ -552,7 +552,7 @@
     display: inline-flex;
     padding: 4px;
     border-radius: 999px;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--dt-linea);
   }
 
@@ -569,7 +569,7 @@
 
   .periodo button[aria-pressed='true'] {
     background: var(--dt-ciruela);
-    color: #fff;
+    color: var(--primary-fg);
   }
 
   .kpis {
@@ -613,7 +613,7 @@
 
   .kpi.hero {
     color: #fff;
-    background: linear-gradient(140deg, #4a1230 0%, #8e2c55 62%, #e4737f 130%);
+    background: linear-gradient(140deg, #0f1311 0%, #0b4a38 62%, #10a37a 130%);
     border: 0;
   }
 

@@ -47,7 +47,7 @@
     gap: 12px;
     padding: 12px 16px;
     border-radius: 12px;
-    background: #2b0c1d;
+    background: var(--graphite-2);
     color: #fff;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     font-family: var(--font-inter, inherit);
@@ -61,7 +61,7 @@
   }
 
   a {
-    color: #f6b79a;
+    color: var(--primary-on-graphite);
     text-decoration: underline;
     white-space: nowrap;
   }
@@ -71,8 +71,8 @@
     border: 0;
     border-radius: 999px;
     padding: 8px 16px;
-    background: #f6b79a;
-    color: #2b0c1d;
+    background: var(--primary-on-graphite);
+    color: var(--graphite-2);
     font: inherit;
     font-weight: 600;
     cursor: pointer;

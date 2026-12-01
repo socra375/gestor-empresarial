@@ -1,9 +1,9 @@
-import { supabase } from './client';
+import { neon } from './client';
 import { unwrapNullable } from './errors';
 import type { TablesInsert } from '../types/database.types';
 
 export async function createEmployeeInvite(payload: TablesInsert<'employee_invites'>): Promise<void> {
-  const result = await supabase.from('employee_invites').insert([payload]);
+  const result = await neon.from('employee_invites').insert([payload]);
   unwrapNullable(result);
 }
 
@@ -15,7 +15,7 @@ export async function createEmployeeInvite(payload: TablesInsert<'employee_invit
  * dominio, no una tabla propia.
  */
 export async function redeemInviteCode(code: string, employeeName: string): Promise<string> {
-  const result = await supabase.rpc('redeem_invite_code', {
+  const result = await neon.rpc('redeem_invite_code', {
     input_code: code,
     input_employee_name: employeeName,
   });

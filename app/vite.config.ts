@@ -18,7 +18,7 @@ const BASE = process.env.VERCEL ? '/' : '/gestor-empresarial/';
 // Política de seguridad de contenido (CSP) como <meta>, porque GitHub Pages
 // no deja poner encabezados: aunque alguien lograra meter HTML en la página,
 // el navegador no ejecuta scripts que no vengan del propio sitio, ni manda
-// datos a otro servidor que no sea Supabase. Solo en el build: el servidor de
+// datos a otro servidor que no sea Neon. Solo en el build: el servidor de
 // desarrollo inyecta scripts propios para recargar en caliente.
 // 'unsafe-inline' en estilos hace falta por los style="…" de los componentes;
 // blob: en object-src deja abrir el PDF de las facturas.
@@ -26,9 +26,9 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com",
+  "img-src 'self' data: blob: https://*.googleusercontent.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "connect-src 'self' https://*.neon.tech",
   "object-src 'self' blob:",
   "base-uri 'self'",
   "form-action 'self'",

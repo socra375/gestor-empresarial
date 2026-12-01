@@ -42,7 +42,7 @@
   }
 
   .legal-footer.light {
-    color: #5d4050;
+    color: var(--text-2);
   }
 
   .legal-footer.dark {

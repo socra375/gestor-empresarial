@@ -1,11 +1,11 @@
 // Tipos de la base de datos, redactados a mano a partir de
-// supabase/schema.sql (este entorno no tiene acceso a la CLI de Supabase
+// neon/schema.sql (este entorno no tiene acceso a la CLI de Supabase
 // autenticada contra el proyecto real). Sigue la misma forma que genera
-// `supabase gen types typescript` para que sea un reemplazo directo el día
+// `neon gen types typescript` para que sea un reemplazo directo el día
 // que alguien con acceso corra ese comando.
 //
 // IMPORTANTE: hay que regenerar/actualizar este archivo después de cada
-// migración nueva en supabase/migrations/. Ver app/README.md para el
+// migración nueva en neon/migrations/. Ver app/README.md para el
 // comando exacto.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -35,6 +35,8 @@ export interface Database {
           language: string | null;
           theme: string | null;
           background_url: string | null;
+          terms_accepted_at: string | null;
+          terms_version: string | null;
           created_at: string | null;
           updated_at: string | null;
         };
@@ -59,6 +61,8 @@ export interface Database {
           language?: string | null;
           theme?: string | null;
           background_url?: string | null;
+          terms_accepted_at?: string | null;
+          terms_version?: string | null;
           created_at?: string | null;
           updated_at?: string | null;
         };
