@@ -190,6 +190,11 @@
         showLanding = false;
       }
     }
+    // Quien llega desde AINova (respondió que trabaja con citas) ya vio el producto: va directo al acceso.
+    if (startUrl.searchParams.get('origen') === 'ainova') {
+      showLanding = false;
+      if (!pendingInvite) window.history.replaceState({}, document.title, window.location.pathname);
+    }
 
     const {
       data: { subscription },
