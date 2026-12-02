@@ -208,7 +208,7 @@ const when = (v: unknown): string => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-export const EXPORT_TABLES = ['customers', 'services', 'appointments', 'invoices', 'customer_credits', 'business_members'] as const;
+export const EXPORT_TABLES = ['customers', 'services', 'appointments', 'invoices', 'customer_credits', 'business_members', 'expenses'] as const;
 export type ExportTable = (typeof EXPORT_TABLES)[number];
 
 /**
@@ -229,7 +229,7 @@ export async function buildExportSheets(readTable: (table: ExportTable) => Promi
       return [];
     }
   };
-  const [customers, services, appointments, invoices, credits, team] = await Promise.all(EXPORT_TABLES.map(read));
+  const [customers, services, appointments, invoices, credits, team, expenses] = await Promise.all(EXPORT_TABLES.map(read));
   const custName = new Map((customers ?? []).map((c) => [text(c.id), text(c.name)]));
   const svcName = new Map((services ?? []).map((x) => [text(x.id), text(x.name)]));
   const staffName = new Map((team ?? []).map((m) => [text(m.user_id), text(m.employee_name)]));
@@ -290,6 +290,12 @@ export async function buildExportSheets(readTable: (table: ExportTable) => Promi
           num(Number(c.amount) - Number(c.amount_paid)),
           text(c.status),
         ])
+      ),
+    },
+    {
+      name: 'Gastos',
+      rows: [['Fecha', 'Concepto', 'Categoría', 'Monto'] as Cell[]].concat(
+        (expenses ?? []).map((e) => [text(e.spent_on), text(e.concept), text(e.category), num(e.amount)])
       ),
     },
     {

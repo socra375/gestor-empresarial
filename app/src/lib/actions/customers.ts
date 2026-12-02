@@ -1,5 +1,7 @@
 import { get } from 'svelte/store';
-import { listCustomers, createCustomer as apiCreateCustomer } from '../api/customers';
+import { listCustomers, createCustomer as apiCreateCustomer, createCustomers } from '../api/customers';
+import { logActivity } from '../api/activityLog';
+import type { ImportItem } from '../utils/importClients';
 import { listCustomerCredits, updateCustomerCredit } from '../api/customerCredits';
 import { customers, customerCredits } from '../stores/customers';
 import type { TablesInsert } from '../types/database.types';
@@ -53,4 +55,62 @@ export async function payCredit(input: PayCreditInput): Promise<void> {
 
   await updateCustomerCredit(input.creditId, { amount_paid: newPaid, status: newStatus });
   await loadCredits(credit.business_id);
+}
+
+export interface ImportResult {
+  inserted: number;
+  /** El plan no deja crear más clientes: lo que faltó no se importó. */
+  limitReached: boolean;
+  limit: number | null;
+}
+
+const CHUNK = 100;
+
+/**
+ * Crea los clientes importados de a 100. Si la base responde que se llegó al límite del plan
+ * (`CUSTOMER_LIMIT:<n>`), mete solo los que aún caben y lo avisa en vez de fallar con todo.
+ */
+export async function importCustomers(
+  businessId: string,
+  items: ImportItem[],
+  existingCount: number,
+  activityMessage: (count: number) => string
+): Promise<ImportResult> {
+  const payloads = items.map((i) => ({
+    business_id: businessId,
+    name: i.name,
+    phone: i.phone || null,
+    email: i.email || null,
+    address: i.address || null,
+    notes: i.notes || null,
+  }));
+  let inserted = 0;
+  let limitReached = false;
+  let limit: number | null = null;
+  try {
+    for (let from = 0; from < payloads.length; from += CHUNK) {
+      const chunk = payloads.slice(from, from + CHUNK);
+      try {
+        await createCustomers(chunk);
+        inserted += chunk.length;
+      } catch (err) {
+        const found = /CUSTOMER_LIMIT:(\d+)/.exec(err instanceof Error ? err.message : String(err))?.[1];
+        if (!found) throw err;
+        limit = Number(found);
+        limitReached = true;
+        const room = Math.max(0, limit - (existingCount + inserted));
+        if (room > 0) {
+          await createCustomers(chunk.slice(0, room));
+          inserted += room;
+        }
+        break;
+      }
+    }
+  } finally {
+    if (inserted > 0) {
+      await logActivity({ business_id: businessId, action: activityMessage(inserted) }).catch(() => {});
+    }
+    await loadCustomers(businessId);
+  }
+  return { inserted, limitReached, limit };
 }

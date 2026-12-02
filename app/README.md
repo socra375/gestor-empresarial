@@ -58,6 +58,19 @@ pero no escribir (`business_read_active` / `current_business_writable`) y la pan
 todos sus datos en Excel o CSV (`src/lib/utils/export.ts`, sin dependencias). Bloqueado o en pausa no se puede ni leer.
 Las cuentas con correo verificado marcosjimenezpolanco323@gmail.com y ainovasystem3@gmail.com no vencen.
 
+## Reportes, importación de clientes y mensajes
+
+- **Reportes** (`src/lib/utils/report.ts`, `ReportsScreen`): lo que se gana (lo realmente cobrado, igual que el Inicio), lo que se gasta
+  (tabla `expenses`, solo administrador), la ganancia neta, los clientes frecuentes y los servicios más pedidos, con comparación contra el
+  período anterior. Semanal o mensual según `businesses.report_period`, que se elige en Configuración → Reportes. Se descarga en Excel y se
+  comparte por WhatsApp. Anotar un gasto: una categoría, un concepto (con sugerencias de los anteriores o «repetir uno reciente») y el monto.
+- **Importar clientes** (`src/lib/utils/importClients.ts`, `ImportCustomersModal`, en Configuración → Clientes): lee `.csv` (coma, punto y
+  coma o tabulador) y `.xlsx` (con `DecompressionStream`, sin dependencias), reconoce las columnas por su título, marca duplicados por
+  teléfono o nombre, muestra una vista previa y respeta el límite de clientes del plan.
+- **Mensajes** (`src/lib/utils/messages.ts`, `MessagesScreen`): listas ya armadas con la agenda (recordar las citas de mañana, pedir
+  confirmación, agradecer la visita de hoy y «te extrañamos» para quien lleva 30 días o más sin venir). Cada fila abre WhatsApp con el
+  texto escrito (`wa.me`); no hay envío automático ni costo por mensaje.
+
 ## Tema y diseño
 
 Los colores, la tipografía (Figtree y Gabarito, servidas desde el propio sitio) y las sombras viven en

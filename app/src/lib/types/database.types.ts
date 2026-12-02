@@ -37,6 +37,7 @@ export interface Database {
           background_url: string | null;
           terms_accepted_at: string | null;
           terms_version: string | null;
+          report_period: string;
           created_at: string | null;
           updated_at: string | null;
         };
@@ -63,6 +64,7 @@ export interface Database {
           background_url?: string | null;
           terms_accepted_at?: string | null;
           terms_version?: string | null;
+          report_period?: string;
           created_at?: string | null;
           updated_at?: string | null;
         };
@@ -290,6 +292,35 @@ export interface Database {
             foreignKeyName: 'customer_credits_invoice_id_fkey';
             columns: ['invoice_id'];
             referencedRelation: 'invoices';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          id: string;
+          business_id: string;
+          concept: string;
+          category: string;
+          amount: number;
+          spent_on: string;
+          created_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          concept: string;
+          category?: string;
+          amount: number;
+          spent_on?: string;
+          created_at?: string | null;
+        };
+        Update: Partial<Database['public']['Tables']['expenses']['Insert']>;
+        Relationships: [
+          {
+            foreignKeyName: 'expenses_business_id_fkey';
+            columns: ['business_id'];
+            referencedRelation: 'businesses';
             referencedColumns: ['id'];
           },
         ];

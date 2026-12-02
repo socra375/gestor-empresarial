@@ -53,3 +53,10 @@ export function fmtMonthYear(year: number, month: number, locale: Locale): strin
   });
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
+
+/** Importe con el símbolo de moneda del negocio y dos decimales: "RD$1,250.00". */
+export function fmtMoney(amount: number, symbol: string | null | undefined): string {
+  const n = Number.isFinite(amount) ? amount : 0;
+  const sign = n < 0 ? '-' : '';
+  return `${sign}${symbol ?? '$'}${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}

@@ -78,10 +78,11 @@ describe('exportación a tablas', () => {
       invoices: [{ invoice_number: 'F-001', customer_id: 'c1', customer_name: null, payment_method: 'efectivo', subtotal: 3300, tax_amount: 0, total: 3300, created_at: '2026-01-05T16:00:00Z' }],
       customer_credits: [{ customer_id: 'c1', amount: 100, amount_paid: 40, status: 'pendiente', created_at: '2026-01-05T16:00:00Z' }],
       business_members: [{ user_id: 'u1', employee_name: 'Marta', role_title: 'Estilista', role: 'admin' }],
+      expenses: [{ spent_on: '2026-01-04', concept: 'Tinte', category: 'productos', amount: 500 }],
     };
     const { sheets, errors, counts } = await buildExportSheets(async (t) => data[t]);
     expect(errors).toEqual([]);
-    expect(counts).toEqual({ Clientes: 1, Servicios: 2, Citas: 1, Facturas: 1, Créditos: 1, Equipo: 1 });
+    expect(counts).toEqual({ Clientes: 1, Servicios: 2, Citas: 1, Facturas: 1, Créditos: 1, Gastos: 1, Equipo: 1 });
     const citas = sheets.find((s) => s.name === 'Citas')!.rows[1]!;
     expect(citas.slice(2)).toEqual(['completada', 'Ana', 'Corte; Tinte', 'Marta', 3300, '']);
     expect(sheets.find((s) => s.name === 'Facturas')!.rows[1]![2]).toBe('Ana');
@@ -95,6 +96,6 @@ describe('exportación a tablas', () => {
       return [];
     });
     expect(errors).toEqual(['invoices: sin permiso']);
-    expect(sheets).toHaveLength(6);
+    expect(sheets).toHaveLength(7);
   });
 });

@@ -11,3 +11,9 @@ export async function createCustomer(payload: TablesInsert<'customers'>): Promis
   const result = await neon.from('customers').insert([payload]);
   unwrapNullable(result);
 }
+
+/** Alta de varios clientes en una sola consulta (importación). */
+export async function createCustomers(payloads: TablesInsert<'customers'>[]): Promise<void> {
+  const result = await neon.from('customers').insert(payloads);
+  unwrapNullable(result);
+}
