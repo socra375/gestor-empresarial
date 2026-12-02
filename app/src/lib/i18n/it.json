@@ -466,5 +466,9 @@
   "blocked.export_csv": "Scarica CSV (.zip)",
   "blocked.export_busy": "Preparazione…",
   "blocked.export_error": "Impossibile preparare il download: {{msg}}",
-  "blocked.export_partial": "Alcune tabelle non si sono potute leggere: {{msg}}"
+  "blocked.export_partial": "Alcune tabelle non si sono potute leggere: {{msg}}",
+  "nav.collapse": "Comprimi menu",
+  "nav.expand": "Espandi menu",
+  "nav.systems": "AINova Systems",
+  "topbar.account": "Il mio account"
 }

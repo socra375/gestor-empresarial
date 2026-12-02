@@ -466,5 +466,9 @@
   "blocked.export_csv": "Baixar CSV (.zip)",
   "blocked.export_busy": "Preparando…",
   "blocked.export_error": "Não foi possível preparar o download: {{msg}}",
-  "blocked.export_partial": "Algumas tabelas não puderam ser lidas: {{msg}}"
+  "blocked.export_partial": "Algumas tabelas não puderam ser lidas: {{msg}}",
+  "nav.collapse": "Recolher menu",
+  "nav.expand": "Expandir menu",
+  "nav.systems": "AINova Systems",
+  "topbar.account": "Minha conta"
 }
