@@ -64,7 +64,8 @@ jobs:
           gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
             --passphrase "$BACKUP_PASSPHRASE" \
             --output "out/gestor-${STAMP}.dump.gpg" out/backup.dump
-          shred -u out/backup.dump
+          # docker creó el volcado como root: se borra con sudo (sin cifrar no debe quedar en el runner).
+          sudo shred -u out/backup.dump
           ls -lh out/
 
       - name: Guardar la copia cifrada (14 días)
