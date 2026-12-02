@@ -19,7 +19,7 @@
   import { readPendingInviteFromUrl, resolveSessionAfterLogin, signOut, IDENTITY_ERROR, type PendingInvite } from './lib/actions/auth';
   import Loader from './lib/components/shared/Loader.svelte';
   import TrialCountdown from './lib/components/shared/TrialCountdown.svelte';
-  import ThemeToggle from './lib/components/shared/ThemeToggle.svelte';
+  import ThemeMenu from './lib/components/shared/ThemeMenu.svelte';
   import LegalScreen from './lib/components/legal/LegalScreen.svelte';
   import LegalFooter from './lib/components/legal/LegalFooter.svelte';
   import StorageNotice from './lib/components/legal/StorageNotice.svelte';
@@ -45,7 +45,33 @@
   /** Un solo uso: el Dashboard pide abrir el formulario de nueva cita de una vez al llegar a Agenda. */
   let agendaAutoOpen = $state(false);
   /** Igual, para saltar directo a una pestaña de Configuración desde el checklist de primeros pasos. */
-  let settingsInitialTab = $state<'services' | 'customers' | 'plan' | null>(null);
+  let settingsInitialTab = $state<'services' | 'customers' | 'plan' | 'account' | null>(null);
+
+  // Menú lateral contraíble (solo escritorio): se recuerda por dispositivo.
+  const SIDEBAR_KEY = 'gestorSidebar';
+  let sidebarCollapsed = $state(false);
+  try {
+    sidebarCollapsed = localStorage.getItem(SIDEBAR_KEY) === 'collapsed';
+  } catch {
+    // sin almacenamiento: arranca expandido
+  }
+  function toggleSidebar() {
+    sidebarCollapsed = !sidebarCollapsed;
+    try {
+      localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed ? 'collapsed' : 'expanded');
+    } catch {
+      // se aplica en esta sesión
+    }
+  }
+
+  const initials = (name: string | null | undefined): string => {
+    const letters = (name ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase());
+    return letters.join('') || 'AD';
+  };
+  function openAccount() {
+    goToSection('settings');
+    settingsInitialTab = 'account';
+  }
 
   // Sin el módulo de estadísticas no hay Inicio: se arranca en Agenda.
   $effect(() => {
@@ -291,7 +317,7 @@
 {:else if showForcedPassword}
   <ForcedPasswordModal onSaved={() => (showForcedPassword = false)} />
 {:else if $isAdmin}
-  <div class="app-shell">
+  <div class="app-shell" class:collapsed={sidebarCollapsed}>
     <aside class="side">
       <div class="side-brand">
         <img src={$currentBusiness?.logo_url ?? `${import.meta.env.BASE_URL}logo-256.png`} alt="" class="side-logo" />
@@ -302,47 +328,71 @@
       </div>
       <nav aria-label={$t('nav.dashboard')}>
         {#if $enabledModules.has('estadisticas')}
-          <button type="button" class="side-link" aria-current={activeSection === 'dashboard' ? 'page' : undefined} onclick={() => goToSection('dashboard')}>
+          <button type="button" class="side-link" title={$t('nav.dashboard')} aria-current={activeSection === 'dashboard' ? 'page' : undefined} onclick={() => goToSection('dashboard')}>
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5L20 11" /><path d="M6 10v9.5h12V10" /><path d="M10 19.5v-5h4v5" /></svg>
-            {$t('nav.dashboard')}
+            <span class="side-label">{$t('nav.dashboard')}</span>
           </button>
         {/if}
-        <button type="button" class="side-link" aria-current={activeSection === 'agenda' ? 'page' : undefined} onclick={() => goToSection('agenda')}>
+        <button type="button" class="side-link" title={$t('nav.agenda')} aria-current={activeSection === 'agenda' ? 'page' : undefined} onclick={() => goToSection('agenda')}>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></svg>
-          {$t('nav.agenda')}
+          <span class="side-label">{$t('nav.agenda')}</span>
         </button>
         {#if $enabledModules.has('facturas')}
-          <button type="button" class="side-link" aria-current={activeSection === 'invoices' ? 'page' : undefined} onclick={() => goToSection('invoices')}>
+          <button type="button" class="side-link" title={$t('nav.invoices')} aria-current={activeSection === 'invoices' ? 'page' : undefined} onclick={() => goToSection('invoices')}>
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-1.2-.9-1.2.9-2.4-1.6L6 20.5z" /><path d="M9 8.5h6M9 12h6" /></svg>
-            {$t('nav.invoices')}
+            <span class="side-label">{$t('nav.invoices')}</span>
           </button>
         {/if}
         {#if $currentBusiness?.business_type === 'group' && $enabledModules.has('equipo')}
-          <button type="button" class="side-link" aria-current={activeSection === 'employees' ? 'page' : undefined} onclick={() => goToSection('employees')}>
+          <button type="button" class="side-link" title={$t('nav.employees')} aria-current={activeSection === 'employees' ? 'page' : undefined} onclick={() => goToSection('employees')}>
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" /><path d="M3 19.5c.5-3.2 2.8-5 6-5s5.5 1.8 6 5" /><circle cx="17" cy="9.5" r="2.6" /><path d="M16.5 14.8c2.6.1 4.1 1.6 4.5 4.2" /></svg>
-            {$t('nav.employees')}
+            <span class="side-label">{$t('nav.employees')}</span>
           </button>
         {/if}
       </nav>
       <div class="side-foot">
-        <button type="button" class="side-link" aria-current={activeSection === 'settings' ? 'page' : undefined} onclick={() => goToSection('settings')}>
+        <a class="side-link side-ext" href="https://ainova-system.vercel.app/" title={$t('nav.systems')}>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          <span class="side-label">{$t('nav.systems')}</span>
+        </a>
+        <button type="button" class="side-link" title={$t('cfg.back')} aria-current={activeSection === 'settings' ? 'page' : undefined} onclick={() => goToSection('settings')}>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
-          {$t('cfg.back')}
+          <span class="side-label">{$t('cfg.back')}</span>
         </button>
-        <ThemeToggle class="side-link side-theme" label />
-        <button type="button" class="side-link" onclick={() => signOut()}>
+        <button
+          type="button"
+          class="side-link side-collapse"
+          title={sidebarCollapsed ? $t('nav.expand') : $t('nav.collapse')}
+          aria-label={sidebarCollapsed ? $t('nav.expand') : $t('nav.collapse')}
+          onclick={toggleSidebar}
+        >
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="M9.5 5v14" /></svg>
+          <span class="side-label">{sidebarCollapsed ? $t('nav.expand') : $t('nav.collapse')}</span>
+        </button>
+        <button type="button" class="side-link" title={$t('header.logout')} onclick={() => signOut()}>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h4.5a1 1 0 011 1v13a1 1 0 01-1 1H14" /><path d="M10 8l-4 4 4 4M6 12h9" /></svg>
-          {$t('header.logout')}
+          <span class="side-label">{$t('header.logout')}</span>
         </button>
       </div>
     </aside>
 
     <div class="content">
-      <div class="mbrand">
-        <img src={$currentBusiness?.logo_url ?? `${import.meta.env.BASE_URL}logo-256.png`} alt="" class="mbrand-logo" />
-        <span class="mbrand-name">{$currentBusiness?.name ?? 'AINova Management'}</span>
-        <ThemeToggle class="mbrand-theme" />
-      </div>
+      <header class="topbar">
+        <div class="mbrand">
+          <img src={$currentBusiness?.logo_url ?? `${import.meta.env.BASE_URL}logo-256.png`} alt="" class="mbrand-logo" />
+          <span class="mbrand-name">{$currentBusiness?.name ?? 'AINova Management'}</span>
+        </div>
+        <div class="topbar-right">
+          <ThemeMenu />
+          <button type="button" class="user-chip" title={$t('topbar.account')} onclick={openAccount}>
+            <span class="avatar" aria-hidden="true">{initials($currentBusiness?.name)}</span>
+            <span class="user-chip-text">
+              <b>{$t('topbar.account')}</b>
+              <small>{$currentUserRole === 'admin' ? $t('header.role_admin') : $t('header.role_employee')}</small>
+            </span>
+          </button>
+        </div>
+      </header>
 
       {#if activeSection !== 'settings'}
         <TrialCountdown
