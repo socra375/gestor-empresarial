@@ -13,11 +13,13 @@
   import { loadSpecialistOptions, type SpecialistOption } from '../../actions/services';
   import { pendingCreditTotal } from '../../utils/customerAccount';
   import CustomerAccountModal from './CustomerAccountModal.svelte';
+  import ImportCustomersModal from './ImportCustomersModal.svelte';
   import type { Tables } from '../../types/database.types';
 
   let businessId = $state<string | null>(null);
   let specialistOptions = $state<SpecialistOption[]>([]);
   let viewingCustomer = $state<Tables<'customers'> | null>(null);
+  let importing = $state(false);
 
   let name = $state('');
   let phone = $state('');
@@ -73,6 +75,12 @@
 
 <section aria-labelledby="customers-title">
   <h1 id="customers-title">{$t('cfg.tab_customers')}</h1>
+  <p>
+    <button type="button" onclick={() => (importing = true)}>{$t('imp.button')}</button>
+  </p>
+  {#if importing && businessId}
+    <ImportCustomersModal {businessId} onClose={() => (importing = false)} />
+  {/if}
 
   {#if saveError}
     <p role="alert">{saveError}</p>

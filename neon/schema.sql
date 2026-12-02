@@ -54,6 +54,7 @@ create table if not exists businesses (
   background_url text,
   terms_accepted_at timestamptz,
   terms_version text,
+  report_period text not null default 'semanal' check (report_period in ('semanal', 'mensual')),
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -182,6 +183,18 @@ create table if not exists customer_credits (
   status text not null default 'pendiente', -- pendiente | parcial | pagado
   created_at timestamptz default now()
 );
+
+-- Gastos del negocio (para el reporte semanal / mensual: cuánto se gasta y cuánto se gana).
+create table if not exists expenses (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references businesses(id) on delete cascade,
+  concept text not null check (length(btrim(concept)) between 1 and 120),
+  category text not null default 'otros' check (category in ('productos', 'alquiler', 'servicios', 'sueldos', 'publicidad', 'otros')),
+  amount numeric(12, 2) not null check (amount > 0),
+  spent_on date not null default current_date,
+  created_at timestamptz default now()
+);
+create index if not exists expenses_business_date_idx on expenses (business_id, spent_on desc);
 
 create table if not exists activity_log (
   id uuid primary key default gen_random_uuid(),
@@ -807,6 +820,7 @@ alter table specialist_services enable row level security;
 alter table appointments enable row level security;
 alter table invoices enable row level security;
 alter table customer_credits enable row level security;
+alter table expenses enable row level security;
 alter table activity_log enable row level security;
 alter table business_plans enable row level security;
 alter table super_admins enable row level security;
@@ -880,6 +894,12 @@ create policy admin_delete_credits on customer_credits for delete using (busines
 
 -- Registro de actividad: los miembros lo leen; solo el admin añade (no se edita ni se borra).
 create policy members_select_activity on activity_log for select using (business_id = get_current_business_id());
+-- Gastos: solo el administrador los ve y los maneja (son cifras del negocio).
+create policy select_expenses on expenses for select using (business_id = get_current_business_id() and is_current_business_admin());
+create policy admin_insert_expenses on expenses for insert with check (business_id = get_current_business_id() and is_current_business_admin());
+create policy admin_update_expenses on expenses for update using (business_id = get_current_business_id() and is_current_business_admin()) with check (business_id = get_current_business_id() and is_current_business_admin());
+create policy admin_delete_expenses on expenses for delete using (business_id = get_current_business_id() and is_current_business_admin());
+
 create policy admin_insert_activity on activity_log for insert with check (business_id = get_current_business_id() and is_current_business_admin());
 
 -- super_admins, business_module_overrides y pending_deletions: RLS activado y SIN políticas

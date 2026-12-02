@@ -37,10 +37,12 @@
   import AgendaScreen from './lib/components/agenda/AgendaScreen.svelte';
   import InvoicesScreen from './lib/components/invoices/InvoicesScreen.svelte';
   import SettingsScreen from './lib/components/settings/SettingsScreen.svelte';
+  import ReportsScreen from './lib/components/reports/ReportsScreen.svelte';
+  import MessagesScreen from './lib/components/messages/MessagesScreen.svelte';
   import EmployeesScreen from './lib/components/employees/EmployeesScreen.svelte';
   import type { DashboardNavTarget } from './lib/components/dashboard/DashboardScreen.svelte';
 
-  type Section = 'dashboard' | 'agenda' | 'invoices' | 'settings' | 'employees';
+  type Section = 'dashboard' | 'agenda' | 'invoices' | 'reports' | 'messages' | 'settings' | 'employees';
   let activeSection = $state<Section>('dashboard');
   /** Un solo uso: el Dashboard pide abrir el formulario de nueva cita de una vez al llegar a Agenda. */
   let agendaAutoOpen = $state(false);
@@ -77,6 +79,7 @@
   $effect(() => {
     if (activeSection === 'dashboard' && !$enabledModules.has('estadisticas')) activeSection = 'agenda';
     if (activeSection === 'invoices' && !$enabledModules.has('facturas')) activeSection = 'agenda';
+    if (activeSection === 'reports' && !$enabledModules.has('estadisticas')) activeSection = 'agenda';
     if (activeSection === 'employees' && !$enabledModules.has('equipo')) activeSection = 'agenda';
   });
 
@@ -343,6 +346,16 @@
             <span class="side-label">{$t('nav.invoices')}</span>
           </button>
         {/if}
+        {#if $enabledModules.has('estadisticas')}
+          <button type="button" class="side-link" title={$t('nav.reports')} aria-current={activeSection === 'reports' ? 'page' : undefined} onclick={() => goToSection('reports')}>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
+            <span class="side-label">{$t('nav.reports')}</span>
+          </button>
+        {/if}
+        <button type="button" class="side-link" title={$t('nav.messages')} aria-current={activeSection === 'messages' ? 'page' : undefined} onclick={() => goToSection('messages')}>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 017.5 4h9A2.5 2.5 0 0119 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4 3.5V16h-.5A2.5 2.5 0 015 13.5z" /></svg>
+          <span class="side-label">{$t('nav.messages')}</span>
+        </button>
         {#if $currentBusiness?.business_type === 'group' && $enabledModules.has('equipo')}
           <button type="button" class="side-link" title={$t('nav.employees')} aria-current={activeSection === 'employees' ? 'page' : undefined} onclick={() => goToSection('employees')}>
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" /><path d="M3 19.5c.5-3.2 2.8-5 6-5s5.5 1.8 6 5" /><circle cx="17" cy="9.5" r="2.6" /><path d="M16.5 14.8c2.6.1 4.1 1.6 4.5 4.2" /></svg>
@@ -420,6 +433,10 @@
           <AgendaScreen autoOpenForm={agendaAutoOpen} />
         {:else if activeSection === 'invoices'}
           <InvoicesScreen />
+        {:else if activeSection === 'reports'}
+          <ReportsScreen />
+        {:else if activeSection === 'messages'}
+          <MessagesScreen />
         {:else if activeSection === 'settings'}
           <SettingsScreen initialTab={settingsInitialTab} />
         {:else if activeSection === 'employees'}

@@ -9,6 +9,7 @@
   import BusinessTab from './BusinessTab.svelte';
   import LanguageTab from './LanguageTab.svelte';
   import AppearanceTab from './AppearanceTab.svelte';
+  import ReportsTab from './ReportsTab.svelte';
   import TaxTab from './TaxTab.svelte';
   import PaymentsTab from './PaymentsTab.svelte';
   import ActivityLogTab from './ActivityLogTab.svelte';
@@ -21,6 +22,7 @@
     | 'business'
     | 'language'
     | 'appearance'
+    | 'reports'
     | 'tax'
     | 'payments'
     | 'customers'
@@ -33,6 +35,7 @@
     { key: 'business', labelKey: 'cfg.tab_business', icon: '🏢', color: '#0e9aa7' },
     { key: 'language', labelKey: 'cfg.tab_language', icon: '🌐', color: '#0e7c86' },
     { key: 'appearance', labelKey: 'cfg.tab_appearance', icon: '🎨', color: '#b45309' },
+    { key: 'reports', labelKey: 'cfg.tab_reports', icon: '📊', color: '#0e7c86' },
     { key: 'tax', labelKey: 'cfg.tab_tax', icon: '💵', color: '#047857' },
     { key: 'payments', labelKey: 'cfg.tab_payments', icon: '💳', color: '#4d5751' },
     { key: 'customers', labelKey: 'cfg.tab_customers', icon: '👤', color: '#b45309' },
@@ -81,6 +84,8 @@
         <LanguageTab businessId={$currentBusinessId} business={$currentBusiness} />
       {:else if activeTab === 'appearance'}
         <AppearanceTab businessId={$currentBusinessId} business={$currentBusiness} />
+      {:else if activeTab === 'reports'}
+        <ReportsTab businessId={$currentBusinessId} business={$currentBusiness} />
       {:else if activeTab === 'tax'}
         <TaxTab businessId={$currentBusinessId} business={$currentBusiness} />
       {:else if activeTab === 'payments'}
